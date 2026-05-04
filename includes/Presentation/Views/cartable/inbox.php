@@ -4,32 +4,32 @@
  * phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-use OfficeAutomation\Common\JalaliDate;
-use OfficeAutomation\Common\UIHelper;
-use OfficeAutomation\Common\Constants;
+use PersianOfficeAutomation\Common\JalaliDate;
+use PersianOfficeAutomation\Common\UIHelper;
+use PersianOfficeAutomation\Common\Constants;
 
 $currentUser = wp_get_current_user();
 ?>
 
-<div class="oa-wrap">
+<div class="persian-oa-wrap">
     <!-- Header -->
-    <div class="oa-header">
-        <div class="oa-header-content">
+    <div class="persian-oa-header">
+        <div class="persian-oa-header-content">
             <div>
-                <h1 class="oa-title">
-                    <span class="oa-title-icon"><?php echo wp_kses_post( UIHelper::getTitleIcon( '📥' ) ); ?></span>
+                <h1 class="persian-oa-title">
+                    <span class="persian-oa-title-icon"><?php echo wp_kses_post( UIHelper::getTitleIcon( '📥' ) ); ?></span>
                     صندوق ورودی
                 </h1>
-                <p class="oa-subtitle">
+                <p class="persian-oa-subtitle">
                     <?php echo esc_html( (string) ( $totalCount ?? 0 ) ); ?> نامه •
-                    <strong style="color: var(--oa-danger);"><?php echo esc_html( (string) ( $unreadCount ?? 0 ) ); ?> خوانده نشده</strong>
+                    <strong style="color: var(--persian-oa-danger);"><?php echo esc_html( (string) ( $unreadCount ?? 0 ) ); ?> خوانده نشده</strong>
                 </p>
             </div>
             <div style="display: flex; gap: 12px;">
-                <button class="oa-btn oa-btn-primary" onclick="location.href='?page=persian-oa-incoming-letters&action=new'">
+                <button class="persian-oa-btn persian-oa-btn-primary" onclick="location.href='?page=persian-oa-incoming-letters&action=new'">
                     ➕ نامه جدید
                 </button>
-                <button class="oa-btn oa-btn-outline" onclick="location.reload()">
+                <button class="persian-oa-btn persian-oa-btn-outline" onclick="location.reload()">
                     🔄 بروزرسانی
                 </button>
             </div>
@@ -37,19 +37,20 @@ $currentUser = wp_get_current_user();
     </div>
 
     <!-- Filters -->
-    <div class="oa-card" style="margin-bottom: 24px;">
+    <div class="persian-oa-card" style="margin-bottom: 24px;">
         <div style="padding: 20px;">
             <form method="get" action="" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
                 <input type="hidden" name="page" value="persian-oa-cartable-inbox">
+                <?php wp_nonce_field('persian_oa_filter_inbox', 'persian_oa_filter_nonce', false); ?>
                 
                 <!-- Search -->
                 <div style="flex: 1; min-width: 250px;">
-                    <input type="text" name="s" class="oa-input" placeholder="🔍 جستجو در موضوع، شماره یا توضیحات..." 
+                    <input type="text" name="s" class="persian-oa-input" placeholder="🔍 جستجو در موضوع، شماره یا توضیحات..." 
                            value="<?php echo esc_attr($filters['search']); ?>" style="width: 100%;">
                 </div>
                 
                 <!-- Priority Filter -->
-                <select name="priority" class="oa-input" style="width: 150px;">
+                <select name="priority" class="persian-oa-input" style="width: 150px;">
                     <option value="">همه اولویت‌ها</option>
                     <option value="low" <?php selected($filters['priority'], 'low'); ?>>🟢 کم</option>
                     <option value="medium" <?php selected($filters['priority'], 'medium'); ?>>🟡 متوسط</option>
@@ -58,7 +59,7 @@ $currentUser = wp_get_current_user();
                 </select>
                 
                 <!-- Status Filter -->
-                <select name="status" class="oa-input" style="width: 150px;">
+                <select name="status" class="persian-oa-input" style="width: 150px;">
                     <option value="">همه وضعیت‌ها</option>
                     <option value="pending" <?php selected($filters['status'], 'pending'); ?>>⏳ در انتظار</option>
                     <option value="approved" <?php selected($filters['status'], 'approved'); ?>>✅ تایید شده</option>
@@ -78,12 +79,12 @@ $currentUser = wp_get_current_user();
                 </label>
                 
                 <!-- Submit -->
-                <button type="submit" class="oa-btn oa-btn-primary">
+                <button type="submit" class="persian-oa-btn persian-oa-btn-primary">
                     فیلتر
                 </button>
                 
                 <!-- Reset -->
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=persian-oa-cartable-inbox' ) ); ?>" class="oa-btn oa-btn-outline">
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=persian-oa-cartable-inbox' ) ); ?>" class="persian-oa-btn persian-oa-btn-outline">
                     پاک کردن
                 </a>
             </form>
@@ -91,16 +92,16 @@ $currentUser = wp_get_current_user();
     </div>
 
     <!-- Items List -->
-    <div class="oa-card">
+    <div class="persian-oa-card">
         <div style="padding: 0;">
             <?php if (empty($items)): ?>
                 <div style="text-align: center; padding: 80px 20px;">
                     <div style="font-size: 64px; margin-bottom: 20px;">📭</div>
-                    <h3 style="margin: 0 0 10px 0; color: var(--oa-gray-700);">صندوق ورودی خالی است</h3>
-                    <p style="color: var(--oa-gray-500);">هیچ نامه‌ای برای نمایش وجود ندارد</p>
+                    <h3 style="margin: 0 0 10px 0; color: var(--persian-oa-gray-700);">صندوق ورودی خالی است</h3>
+                    <p style="color: var(--persian-oa-gray-500);">هیچ نامه‌ای برای نمایش وجود ندارد</p>
                 </div>
             <?php else: ?>
-                <div class="oa-inbox-list">
+                <div class="persian-oa-inbox-list">
                     <?php foreach ($items as $item): 
                         $isUnread = empty($item->read_at);
                         $priorityIcons = [
@@ -145,6 +146,9 @@ $currentUser = wp_get_current_user();
                             }
                         }
                         $viewUrl = admin_url( 'admin.php?page=' . $viewPage . '&action=view&id=' . absint( $item->id ) );
+                        if ( 'persian-oa-internal' === $viewPage ) {
+                            $viewUrl = wp_nonce_url( $viewUrl, 'persian_oa_internal_view' );
+                        }
                         if ($item->deadline) {
                             $deadlineDate = date_create($item->deadline);
                             $nowDate = date_create(current_time('Y-m-d H:i:s')); // Local time
@@ -157,40 +161,40 @@ $currentUser = wp_get_current_user();
                             $days = (int)$diff->format('%r%a');
                             
                             if ($days < 0) {
-                                $timeRemaining = '<span style="color: var(--oa-danger);">⚠️ ' . abs($days) . ' روز تاخیر</span>';
+                                $timeRemaining = '<span style="color: var(--persian-oa-danger);">⚠️ ' . abs($days) . ' روز تاخیر</span>';
                             } elseif ($days == 0) {
-                                $timeRemaining = '<span style="color: var(--oa-warning);">⏰ امروز</span>';
+                                $timeRemaining = '<span style="color: var(--persian-oa-warning);">⏰ امروز</span>';
                             } elseif ($days <= 3) {
-                                $timeRemaining = '<span style="color: var(--oa-warning);">⏰ ' . $days . ' روز</span>';
+                                $timeRemaining = '<span style="color: var(--persian-oa-warning);">⏰ ' . $days . ' روز</span>';
                             } else {
-                                $timeRemaining = '<span style="color: var(--oa-success);">⏰ ' . $days . ' روز</span>';
+                                $timeRemaining = '<span style="color: var(--persian-oa-success);">⏰ ' . $days . ' روز</span>';
                             }
                         }
                         ?>
-                        <div class="oa-inbox-item <?php echo esc_attr( $isUnread ? 'unread' : '' ); ?>"
+                        <div class="persian-oa-inbox-item <?php echo esc_attr( $isUnread ? 'unread' : '' ); ?>"
                              data-id="<?php echo esc_attr( (string) $item->id ); ?>"
                              data-view-url="<?php echo esc_url( $viewUrl ); ?>">
-                            <div class="oa-inbox-item-checkbox">
+                            <div class="persian-oa-inbox-item-checkbox">
                                 <input type="checkbox" class="item-checkbox" value="<?php echo esc_attr( (string) $item->id ); ?>">
                             </div>
                             
-                            <div class="oa-inbox-item-star" onclick="toggleStar(<?php echo absint( $item->id ); ?>)">
+                            <div class="persian-oa-inbox-item-star" onclick="toggleStar(<?php echo absint( $item->id ); ?>)">
                                 <span class="star-icon" id="star-<?php echo esc_attr( (string) $item->id ); ?>">⭐</span>
                             </div>
                             
-                            <div class="oa-inbox-item-content" onclick="viewLetter(this)">
-                                <div class="oa-inbox-item-header">
-                                    <div class="oa-inbox-item-title">
+                            <div class="persian-oa-inbox-item-content" onclick="viewLetter(this)">
+                                <div class="persian-oa-inbox-item-header">
+                                    <div class="persian-oa-inbox-item-title">
                                         <?php if ( $isUnread ) : ?>
-                                            <span class="oa-badge oa-badge-danger" style="font-size: 10px; padding: 2px 6px;">جدید</span>
+                                            <span class="persian-oa-badge persian-oa-badge-danger" style="font-size: 10px; padding: 2px 6px;">جدید</span>
                                         <?php endif; ?>
                                         <span><?php echo esc_html( $priorityIcon ); ?> <?php echo esc_html( $item->subject ); ?></span>
                                     </div>
-                                    <div class="oa-inbox-item-meta">
-                                        <button class="oa-btn oa-btn-outline" style="padding: 2px 8px; font-size: 11px; height: 24px;" onclick="event.stopPropagation(); viewCirculation(<?php echo absint( $item->id ); ?>)">
+                                    <div class="persian-oa-inbox-item-meta">
+                                        <button class="persian-oa-btn persian-oa-btn-outline" style="padding: 2px 8px; font-size: 11px; height: 24px;" onclick="event.stopPropagation(); viewCirculation(<?php echo absint( $item->id ); ?>)">
                                             📊 گردش
                                         </button>
-                                        <span class="oa-badge oa-badge-<?php echo esc_attr( $statusClass ); ?>"><?php echo esc_html( $statusLabel ); ?></span>
+                                        <span class="persian-oa-badge persian-oa-badge-<?php echo esc_attr( $statusClass ); ?>"><?php echo esc_html( $statusLabel ); ?></span>
                                         <?php if ( $timeRemaining ) : ?>
                                             <span><?php echo wp_kses_post( $timeRemaining ); ?></span>
                                         <?php endif; ?>
@@ -198,10 +202,10 @@ $currentUser = wp_get_current_user();
                                     </div>
                                 </div>
                                 
-                                <div class="oa-inbox-item-info">
+                                <div class="persian-oa-inbox-item-info">
                                     <span><strong>شماره:</strong> #<?php echo esc_html( $item->number ); ?></span>
                                     <?php 
-                                        $categories = get_option('oa_incoming_categories', Constants::LETTER_TYPES);
+                                        $categories = get_option('persian_oa_incoming_categories', Constants::LETTER_TYPES);
                                         $catLabel = $categories[$item->category] ?? $item->category;
                                     ?>
                                     <?php if ($catLabel): ?>
@@ -217,7 +221,7 @@ $currentUser = wp_get_current_user();
                                 </div>
                                 
                                 <?php if ($item->description): ?>
-                                    <div class="oa-inbox-item-description">
+                                    <div class="persian-oa-inbox-item-description">
                                         <?php echo esc_html(mb_substr($item->description, 0, 120)); ?>
                                         <?php if (mb_strlen($item->description) > 120) echo '...'; ?>
                                     </div>
@@ -231,36 +235,37 @@ $currentUser = wp_get_current_user();
     </div>
 </div>
 
-<style>
-.oa-inbox-list {
+<?php
+wp_add_inline_style('persian-oa-admin', "
+.persian-oa-inbox-list {
     display: flex;
     flex-direction: column;
 }
 
-.oa-inbox-item {
+.persian-oa-inbox-item {
     display: flex;
     align-items: flex-start;
     gap: 16px;
     padding: 20px;
-    border-bottom: 1px solid var(--oa-gray-200);
+    border-bottom: 1px solid var(--persian-oa-gray-200);
     transition: all 0.2s;
     cursor: pointer;
 }
 
-.oa-inbox-item:hover {
-    background: var(--oa-gray-50);
+.persian-oa-inbox-item:hover {
+    background: var(--persian-oa-gray-50);
 }
 
-.oa-inbox-item.unread {
+.persian-oa-inbox-item.unread {
     background: #f0f9ff;
-    border-left: 3px solid var(--oa-primary);
+    border-left: 3px solid var(--persian-oa-primary);
 }
 
-.oa-inbox-item-checkbox {
+.persian-oa-inbox-item-checkbox {
     padding-top: 4px;
 }
 
-.oa-inbox-item-star {
+.persian-oa-inbox-item-star {
     cursor: pointer;
     font-size: 20px;
     padding-top: 2px;
@@ -269,72 +274,71 @@ $currentUser = wp_get_current_user();
     transition: all 0.2s;
 }
 
-.oa-inbox-item-star:hover,
-.oa-inbox-item-star.starred {
+.persian-oa-inbox-item-star:hover,
+.persian-oa-inbox-item-star.starred {
     filter: grayscale(0%);
     opacity: 1;
     transform: scale(1.2);
 }
 
-.oa-inbox-item-content {
+.persian-oa-inbox-item-content {
     flex: 1;
 }
 
-.oa-inbox-item-header {
+.persian-oa-inbox-item-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
 }
 
-.oa-inbox-item-title {
+.persian-oa-inbox-item-title {
     font-size: 16px;
     font-weight: 700;
-    color: var(--oa-gray-900);
+    color: var(--persian-oa-gray-900);
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.oa-inbox-item.unread .oa-inbox-item-title {
+.persian-oa-inbox-item.unread .persian-oa-inbox-item-title {
     font-weight: 900;
 }
 
-.oa-inbox-item-meta {
+.persian-oa-inbox-item-meta {
     display: flex;
     align-items: center;
     gap: 12px;
     font-size: 13px;
-    color: var(--oa-gray-600);
+    color: var(--persian-oa-gray-600);
 }
 
-.oa-inbox-item-info {
+.persian-oa-inbox-item-info {
     display: flex;
     gap: 20px;
     font-size: 13px;
-    color: var(--oa-gray-600);
+    color: var(--persian-oa-gray-600);
     margin-bottom: 8px;
 }
 
-.oa-inbox-item-description {
+.persian-oa-inbox-item-description {
     font-size: 14px;
-    color: var(--oa-gray-700);
+    color: var(--persian-oa-gray-700);
     line-height: 1.6;
 }
-</style>
+");
 
-<script>
+wp_add_inline_script('persian-oa-admin', "
 function viewLetter(el) {
-    var row = el.closest ? el.closest('.oa-inbox-item') : (el.querySelector ? el : null);
+    var row = el.closest ? el.closest('.persian-oa-inbox-item') : (el.querySelector ? el : null);
     if (!row) return;
     var id = row.dataset.id;
     var viewUrl = row.dataset.viewUrl;
     if (!viewUrl) viewUrl = '?page=persian-oa-incoming-letters&action=view&id=' + id;
     // Mark as read via AJAX (nonce escaped for JS via esc_js).
-    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Nonce passed through esc_js().
     jQuery.post(ajaxurl, {
         action: 'persian_oa_mark_as_read',
-        nonce: '<?php echo esc_js( wp_create_nonce( 'persian_oa_cartable_nonce' ) ); ?>',
+        nonce: '" . esc_js( wp_create_nonce( 'persian_oa_cartable_nonce' ) ) . "',
         correspondence_id: id
     });
     window.location.href = viewUrl;
@@ -342,10 +346,9 @@ function viewLetter(el) {
 
 function toggleStar(id) {
     event.stopPropagation();
-    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Nonce passed through esc_js().
     jQuery.post(ajaxurl, {
         action: 'persian_oa_toggle_star',
-        nonce: '<?php echo esc_js( wp_create_nonce( 'persian_oa_cartable_nonce' ) ); ?>',
+        nonce: '" . esc_js( wp_create_nonce( 'persian_oa_cartable_nonce' ) ) . "',
         correspondence_id: id
     }, function(response) {
         if (response.success) {
@@ -361,9 +364,10 @@ setInterval(function() {
     }, function(response) {
         if (response.success) {
             // Update badge if exists
-            jQuery('.oa-unread-badge').text(response.data.count);
+            jQuery('.persian-oa-unread-badge').text(response.data.count);
         }
     });
 }, 30000);
-</script>
+");
+?>
 

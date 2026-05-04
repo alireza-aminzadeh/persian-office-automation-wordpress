@@ -6,14 +6,14 @@
     'use strict';
 
     $(function () {
-        var $bar = $('#wp-admin-bar-oa-notifications');
+        var $bar = $('#wp-admin-bar-persian-oa-notifications');
         if (!$bar.length) return;
 
         // Optional: add class when dropdown is hovered for extra styling
         $bar.on('mouseenter', function () {
-            $(this).addClass('oa-ab-open');
+            $(this).addClass('persian-oa-ab-open');
         }).on('mouseleave', function () {
-            $(this).removeClass('oa-ab-open');
+            $(this).removeClass('persian-oa-ab-open');
         });
     });
 })(jQuery);

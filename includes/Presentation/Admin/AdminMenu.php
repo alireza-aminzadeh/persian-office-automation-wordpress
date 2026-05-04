@@ -3,22 +3,22 @@
  * Admin menu - loaded by plugin bootstrap only.
  * phpcs:ignore PluginCheck.Security.MissingDirectFileAccessProtection -- ABSPATH check follows namespace (PHP requires namespace first).
  */
-namespace OfficeAutomation\Presentation\Admin;
+namespace PersianOfficeAutomation\Presentation\Admin;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use OfficeAutomation\Presentation\Controllers\IncomingLetterController;
-use OfficeAutomation\Presentation\Controllers\OutgoingLetterController;
-use OfficeAutomation\Presentation\Controllers\TaskController;
-use OfficeAutomation\Presentation\Controllers\MeetingController;
-use OfficeAutomation\Presentation\Controllers\CalendarController;
-use OfficeAutomation\Presentation\Controllers\InternalLetterController;
-use OfficeAutomation\Presentation\Controllers\ReportController;
-use OfficeAutomation\Presentation\Controllers\OrgChartController;
-use OfficeAutomation\Presentation\Controllers\CartableController;
-use OfficeAutomation\Presentation\Controllers\SettingsController;
+use PersianOfficeAutomation\Presentation\Controllers\IncomingLetterController;
+use PersianOfficeAutomation\Presentation\Controllers\OutgoingLetterController;
+use PersianOfficeAutomation\Presentation\Controllers\TaskController;
+use PersianOfficeAutomation\Presentation\Controllers\MeetingController;
+use PersianOfficeAutomation\Presentation\Controllers\CalendarController;
+use PersianOfficeAutomation\Presentation\Controllers\InternalLetterController;
+use PersianOfficeAutomation\Presentation\Controllers\ReportController;
+use PersianOfficeAutomation\Presentation\Controllers\OrgChartController;
+use PersianOfficeAutomation\Presentation\Controllers\CartableController;
+use PersianOfficeAutomation\Presentation\Controllers\SettingsController;
 
 class AdminMenu {
     
@@ -123,8 +123,8 @@ class AdminMenu {
     }
     
     public function renderIncoming() { 
-        // Check basic view permission (oa_view_letter from RoleService; manage_options for WP admins)
-        if (!current_user_can('oa_view_letter') && !current_user_can('manage_options')) {
+        // Check basic view permission (persian_oa_view_letter from RoleService; manage_options for WP admins)
+        if (!current_user_can('persian_oa_view_letter') && !current_user_can('manage_options')) {
             wp_die('شما مجوز دسترسی به این بخش را ندارید.');
         }
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- GET used for view routing; capability checked above.
@@ -136,14 +136,14 @@ class AdminMenu {
         } elseif ( ( $action === 'edit' || $action === 'view' ) && $get_id ) {
             $this->incomingController->renderForm();
         } else {
-            require_once PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/incoming.php'; 
+            $this->incomingController->renderList();
         }
     }
     
     public function renderIncomingNew() {
         // This is specifically for the "persian-oa-incoming" page which should show the form
-        // Check basic view permission (oa_view_letter from RoleService; manage_options for WP admins)
-        if (!current_user_can('oa_view_letter') && !current_user_can('manage_options')) {
+        // Check basic view permission (persian_oa_view_letter from RoleService; manage_options for WP admins)
+        if (!current_user_can('persian_oa_view_letter') && !current_user_can('manage_options')) {
             wp_die('شما مجوز دسترسی به این بخش را ندارید.');
         }
         
@@ -193,8 +193,8 @@ class AdminMenu {
         require_once PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/users.php'; 
     }
     
-    public function renderSettings() { 
-        require_once PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/settings.php'; 
+    public function renderSettings() {
+        $this->settingsController->renderSettings();
     }
     
     // Cartable Views

@@ -5,12 +5,12 @@
  * @package OfficeAutomation
  */
 
-namespace OfficeAutomation\Presentation\Controllers;
+namespace PersianOfficeAutomation\Presentation\Controllers;
 
-use OfficeAutomation\Application\DTO\IncomingLetterDTO;
-use OfficeAutomation\Application\Services\CorrespondenceService;
-use OfficeAutomation\Application\Services\CartableService;
-use OfficeAutomation\Infrastructure\Repository\CorrespondenceRepository;
+use PersianOfficeAutomation\Application\DTO\IncomingLetterDTO;
+use PersianOfficeAutomation\Application\Services\CorrespondenceService;
+use PersianOfficeAutomation\Application\Services\CartableService;
+use PersianOfficeAutomation\Infrastructure\Repository\CorrespondenceRepository;
 
 class IncomingLetterController {
     
@@ -30,8 +30,8 @@ class IncomingLetterController {
             wp_die('امنیت فرم تایید نشد.');
         }
         
-        // Check permissions (oa_create_letter is assigned by RoleService; manage_options for WP admins)
-        if (!current_user_can('oa_create_letter') && !current_user_can('manage_options')) {
+        // Check permissions (persian_oa_create_letter is assigned by RoleService; manage_options for WP admins)
+        if (!current_user_can('persian_oa_create_letter') && !current_user_can('manage_options')) {
             wp_die('شما مجوز ایجاد نامه ندارید.');
         }
         
@@ -39,13 +39,44 @@ class IncomingLetterController {
         $attachments = $this->handleFileUploads();
         
         // Create DTO
-        $dto = IncomingLetterDTO::fromRequest($_POST);
+        $data = [
+            'id' => isset($_POST['id']) ? sanitize_text_field(wp_unslash($_POST['id'])) : null,
+            'number' => isset($_POST['number']) ? sanitize_text_field(wp_unslash($_POST['number'])) : '',
+            'reference_number' => isset($_POST['reference_number']) ? sanitize_text_field(wp_unslash($_POST['reference_number'])) : '',
+            'subject' => isset($_POST['subject']) ? sanitize_text_field(wp_unslash($_POST['subject'])) : '',
+            'description' => isset($_POST['description']) ? sanitize_textarea_field(wp_unslash($_POST['description'])) : '',
+            'content' => isset($_POST['content']) ? wp_kses_post(wp_unslash($_POST['content'])) : '',
+            'sender' => isset($_POST['sender']) ? sanitize_text_field(wp_unslash($_POST['sender'])) : '',
+            'sender_department' => isset($_POST['sender_department']) ? sanitize_text_field(wp_unslash($_POST['sender_department'])) : '',
+            'sender_phone' => isset($_POST['sender_phone']) ? sanitize_text_field(wp_unslash($_POST['sender_phone'])) : '',
+            'sender_email' => isset($_POST['sender_email']) ? sanitize_email(wp_unslash($_POST['sender_email'])) : '',
+            'category' => isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '',
+            'priority' => isset($_POST['priority']) ? sanitize_text_field(wp_unslash($_POST['priority'])) : 'medium',
+            'confidentiality' => isset($_POST['confidentiality']) ? sanitize_text_field(wp_unslash($_POST['confidentiality'])) : 'normal',
+            'status' => isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : 'draft',
+            'letter_date' => isset($_POST['letter_date']) ? sanitize_text_field(wp_unslash($_POST['letter_date'])) : '',
+            'letter_date_gregorian' => isset($_POST['letter_date_gregorian']) ? sanitize_text_field(wp_unslash($_POST['letter_date_gregorian'])) : '',
+            'received_at' => isset($_POST['received_at']) ? sanitize_text_field(wp_unslash($_POST['received_at'])) : '',
+            'received_at_gregorian' => isset($_POST['received_at_gregorian']) ? sanitize_text_field(wp_unslash($_POST['received_at_gregorian'])) : '',
+            'deadline' => isset($_POST['deadline']) ? sanitize_text_field(wp_unslash($_POST['deadline'])) : '',
+            'deadline_gregorian' => isset($_POST['deadline_gregorian']) ? sanitize_text_field(wp_unslash($_POST['deadline_gregorian'])) : '',
+            'archive_code' => isset($_POST['archive_code']) ? sanitize_text_field(wp_unslash($_POST['archive_code'])) : '',
+            'physical_location' => isset($_POST['physical_location']) ? sanitize_text_field(wp_unslash($_POST['physical_location'])) : '',
+            'shelf_folder' => isset($_POST['shelf_folder']) ? sanitize_text_field(wp_unslash($_POST['shelf_folder'])) : '',
+            'primary_recipient' => isset($_POST['primary_recipient']) ? sanitize_text_field(wp_unslash($_POST['primary_recipient'])) : null,
+            'cc_recipients' => isset($_POST['cc_recipients']) && is_array($_POST['cc_recipients']) ? array_map('sanitize_text_field', wp_unslash($_POST['cc_recipients'])) : [],
+            'instruction' => isset($_POST['instruction']) ? sanitize_textarea_field(wp_unslash($_POST['instruction'])) : '',
+            'tags' => isset($_POST['tags']) ? sanitize_text_field(wp_unslash($_POST['tags'])) : '',
+            'keywords' => isset($_POST['keywords']) ? sanitize_text_field(wp_unslash($_POST['keywords'])) : '',
+            'notes' => isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : ''
+        ];
+        $dto = IncomingLetterDTO::fromRequest($data);
         $dto->attachments = $attachments;
         
         // Check if update or create
         if (!empty($dto->id)) {
             // Update
-            if (!current_user_can('oa_edit_letter') && !current_user_can('manage_options')) {
+            if (!current_user_can('persian_oa_edit_letter') && !current_user_can('manage_options')) {
                 wp_die('شما مجوز ویرایش نامه ندارید.');
             }
             $result = $this->service->updateIncomingLetter($dto);
@@ -57,8 +88,9 @@ class IncomingLetterController {
         // Redirect with message
         if ($result['success']) {
             $redirect_url = add_query_arg([
-                'page' => 'persian-oa-incoming-letters',
-                'message' => 'success'
+                'page'                  => 'persian-oa-incoming-letters',
+                'message'               => 'success',
+                'persian_oa_list_nonce' => wp_create_nonce( 'persian_oa_incoming_list' ),
             ], admin_url('admin.php'));
             
             wp_safe_redirect($redirect_url);
@@ -88,7 +120,7 @@ class IncomingLetterController {
         }
 
         // Check permissions
-        if (!current_user_can('oa_manage_all_letters') && !current_user_can('manage_options')) {
+        if (!current_user_can('persian_oa_manage_all_letters') && !current_user_can('manage_options')) {
             wp_die('شما مجوز ارجاع نامه ندارید.');
         }
 
@@ -116,10 +148,11 @@ class IncomingLetterController {
 
         if ($result) {
             $redirect_url = add_query_arg([
-                'page' => 'persian-oa-incoming-letters',
-                'action' => 'view',
-                'id' => $correspondence_id,
-                'message' => 'referred'
+                'page'                  => 'persian-oa-incoming-letters',
+                'action'                => 'view',
+                'id'                    => $correspondence_id,
+                'message'               => 'referred',
+                'persian_oa_list_nonce' => wp_create_nonce( 'persian_oa_incoming_list' ),
             ], admin_url('admin.php'));
             
             wp_safe_redirect($redirect_url);
@@ -128,7 +161,65 @@ class IncomingLetterController {
             wp_die('خطا در ثبت ارجاع.');
         }
     }
-    
+
+    /**
+     * List/filter GET must include a valid nonce when any filter or flash parameter is present.
+     */
+    private function verify_incoming_list_get_nonce(): void {
+        if ( isset( $_GET['persian_oa_list_nonce'] ) ) {
+            if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['persian_oa_list_nonce'] ) ), 'persian_oa_incoming_list' ) ) {
+                wp_die( esc_html__( 'Security check failed.', 'persian-office-automation' ), '', [ 'response' => 403 ] );
+            }
+            return;
+        }
+        if (
+            ( isset( $_GET['message'] ) && $_GET['message'] !== '' )
+            || ( isset( $_GET['status'] ) && $_GET['status'] !== '' )
+            || ( isset( $_GET['s'] ) && (string) $_GET['s'] !== '' )
+            || ( isset( $_GET['priority'] ) && $_GET['priority'] !== '' )
+        ) {
+            wp_die( esc_html__( 'Security check failed.', 'persian-office-automation' ), '', [ 'response' => 403 ] );
+        }
+    }
+
+    /**
+     * Incoming letters list (nonce verified here; view has no raw $_GET reads).
+     */
+    public function renderList(): void {
+        if ( ! current_user_can( 'persian_oa_view_letter' ) && ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'You do not have permission to access this page.', 'persian-office-automation' ), '', [ 'response' => 403 ] );
+        }
+        $this->verify_incoming_list_get_nonce();
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'persian_oa_correspondence';
+
+        $incoming_message = isset( $_GET['message'] ) ? sanitize_text_field( wp_unslash( $_GET['message'] ) ) : '';
+        $incoming_status_filter = isset( $_GET['status'] ) ? sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '';
+        $incoming_search_value = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
+        $incoming_priority_filter = isset( $_GET['priority'] ) ? sanitize_text_field( wp_unslash( $_GET['priority'] ) ) : '';
+
+        $where = "WHERE type = 'incoming'";
+        if ( $incoming_status_filter !== '' ) {
+            if ( in_array( $incoming_status_filter, [ 'draft', 'pending', 'approved', 'rejected' ], true ) ) {
+                $where .= $wpdb->prepare( ' AND status = %s', $incoming_status_filter );
+            }
+        }
+        if ( $incoming_priority_filter !== '' && in_array( $incoming_priority_filter, [ 'low', 'medium', 'high', 'urgent' ], true ) ) {
+            $where .= $wpdb->prepare( ' AND priority = %s', $incoming_priority_filter );
+        }
+        if ( $incoming_search_value !== '' ) {
+            $search = '%' . $wpdb->esc_like( $incoming_search_value ) . '%';
+            $where .= $wpdb->prepare( ' AND (subject LIKE %s OR number LIKE %s)', $search, $search );
+        }
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        $letters = $wpdb->get_results( "SELECT * FROM $table $where ORDER BY created_at DESC LIMIT 50" );
+        $total = $wpdb->get_var( "SELECT COUNT(*) FROM $table WHERE type = 'incoming'" );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        require_once PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/incoming.php';
+    }
+
     /**
      * Render form page
      */
@@ -138,12 +229,12 @@ class IncomingLetterController {
         
         if ($letter_id) {
             // Check edit permission
-            if (!current_user_can('oa_edit_letter') && !current_user_can('manage_options')) {
+            if (!current_user_can('persian_oa_edit_letter') && !current_user_can('manage_options')) {
                 wp_die('شما مجوز ویرایش نامه ندارید.');
             }
         } else {
             // Check create permission
-            if (!current_user_can('oa_create_letter') && !current_user_can('manage_options')) {
+            if (!current_user_can('persian_oa_create_letter') && !current_user_can('manage_options')) {
                 wp_die('شما مجوز ایجاد نامه ندارید.');
             }
         }
@@ -181,7 +272,7 @@ class IncomingLetterController {
         }
         
         // Get all users for recipient selection
-        $users = get_users(['role__in' => ['administrator', 'oa_manager', 'oa_staff']]);
+        $users = get_users(['role__in' => ['administrator', 'persian_oa_manager', 'persian_oa_staff']]);
         
         // Check for view-only mode
         $is_view_only_mode = false;
@@ -195,7 +286,7 @@ class IncomingLetterController {
         // 2. Permission check (if not creator and not super editor)
         if ($letter_id && $letter) {
             $is_creator = ($letter->getCreatedBy() == get_current_user_id());
-            $can_edit_others = current_user_can('oa_edit_letter') || current_user_can('manage_options');
+            $can_edit_others = current_user_can('persian_oa_edit_letter') || current_user_can('manage_options');
             
             if (!$is_creator && !$can_edit_others) {
                 $is_view_only_mode = true;
@@ -234,18 +325,22 @@ class IncomingLetterController {
         require_once ABSPATH . 'wp-admin/includes/file.php';
         $max_size = get_option( 'persian_oa_max_upload_size', 10 ) * 1024 * 1024;
         $allowed_types = get_option( 'persian_oa_allowed_types', [ 'pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'zip', 'xls', 'xlsx' ] );
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated in loop (error, size, type, name).
-        $files = $_FILES['attachments'];
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Multipart array unslashed; each field individually sanitized below.
+        $files = wp_unslash( $_FILES['attachments'] );
         $file_count = count($files['name']);
         
         for ($i = 0; $i < $file_count; $i++) {
             if ($files['error'][$i] === UPLOAD_ERR_OK) {
+                $tmp_name = isset( $files['tmp_name'][$i] ) ? sanitize_text_field( (string) $files['tmp_name'][$i] ) : '';
+                if ( empty( $tmp_name ) || ! is_uploaded_file( $tmp_name ) ) {
+                    continue;
+                }
                 $file = [
-                    'name' => $files['name'][$i],
-                    'type' => $files['type'][$i],
-                    'tmp_name' => $files['tmp_name'][$i],
-                    'error' => $files['error'][$i],
-                    'size' => $files['size'][$i]
+                    'name' => sanitize_file_name( isset( $files['name'][$i] ) ? (string) $files['name'][$i] : '' ),
+                    'type' => isset( $files['type'][$i] ) ? sanitize_mime_type( (string) $files['type'][$i] ) : '',
+                    'tmp_name' => $tmp_name,
+                    'error' => (int) $files['error'][$i],
+                    'size' => isset( $files['size'][$i] ) ? (int) $files['size'][$i] : 0,
                 ];
                 
                 // Check file size

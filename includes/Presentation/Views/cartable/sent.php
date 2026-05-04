@@ -4,8 +4,8 @@
  * phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-use OfficeAutomation\Common\JalaliDate;
-use OfficeAutomation\Common\UIHelper;
+use PersianOfficeAutomation\Common\JalaliDate;
+use PersianOfficeAutomation\Common\UIHelper;
 
 $pagination = $pagination ?? ['total' => 0, 'total_pages' => 1, 'current_page' => 1, 'per_page' => 15];
 $total = (int) $pagination['total'];
@@ -16,15 +16,15 @@ $from = $total > 0 ? (($currentPage - 1) * $perPage) + 1 : 0;
 $to = min($currentPage * $perPage, $total);
 ?>
 
-<div class="oa-wrap">
-    <div class="oa-header">
-        <div class="oa-header-content">
+<div class="persian-oa-wrap">
+    <div class="persian-oa-header">
+        <div class="persian-oa-header-content">
             <div>
-                <h1 class="oa-title">
-                    <span class="oa-title-icon"><?php echo wp_kses_post( UIHelper::getTitleIcon( '📤' ) ); ?></span>
+                <h1 class="persian-oa-title">
+                    <span class="persian-oa-title-icon"><?php echo wp_kses_post( UIHelper::getTitleIcon( '📤' ) ); ?></span>
                     ارسالی‌های من
                 </h1>
-                <p class="oa-subtitle">
+                <p class="persian-oa-subtitle">
                     <?php if ( $total > 0 ) : ?>
                         نمایش <?php echo (int) $from; ?> تا <?php echo (int) $to; ?> از <?php echo (int) $total; ?> نامه
                     <?php else : ?>
@@ -35,16 +35,16 @@ $to = min($currentPage * $perPage, $total);
         </div>
     </div>
 
-    <div class="oa-card">
+    <div class="persian-oa-card">
         <div style="padding: 0;">
             <?php if (empty($items)): ?>
                 <div style="text-align: center; padding: 80px 20px;">
                     <div style="font-size: 64px; margin-bottom: 20px;">📭</div>
-                    <h3 style="margin: 0 0 10px 0; color: var(--oa-gray-700);">هیچ نامه‌ای ارسال نشده</h3>
+                    <h3 style="margin: 0 0 10px 0; color: var(--persian-oa-gray-700);">هیچ نامه‌ای ارسال نشده</h3>
                 </div>
             <?php else: ?>
-                <div class="oa-table-wrapper">
-                    <table class="oa-table">
+                <div class="persian-oa-table-wrapper">
+                    <table class="persian-oa-table">
                         <thead>
                             <tr>
                                 <th>شماره</th>
@@ -78,16 +78,16 @@ $to = min($currentPage * $perPage, $total);
                                 $recipientName = $recipient ? $recipient->display_name : 'نامشخص';
                             ?>
                                 <tr>
-                                    <td><strong style="color: var(--oa-primary);">#<?php echo esc_html( $item->number ); ?></strong></td>
+                                    <td><strong style="color: var(--persian-oa-primary);">#<?php echo esc_html( $item->number ); ?></strong></td>
                                     <td><strong><?php echo esc_html( $item->subject ); ?></strong></td>
                                     <td><?php echo esc_html( $recipientName ); ?></td>
                                     <td><?php echo esc_html( JalaliDate::format( $item->created_at, 'datetime' ) ); ?></td>
-                                    <td><span class="oa-badge oa-badge-<?php echo esc_attr( $statusClass ); ?>"><?php echo esc_html( $statusLabel ); ?></span></td>
+                                    <td><span class="persian-oa-badge persian-oa-badge-<?php echo esc_attr( $statusClass ); ?>"><?php echo esc_html( $statusLabel ); ?></span></td>
                                     <td>
                                         <?php if ( $item->read_count > 0 ) : ?>
-                                            <span style="color: var(--oa-success);">✅ <?php echo esc_html( (string) $item->read_count ); ?> نفر</span>
+                                            <span style="color: var(--persian-oa-success);">✅ <?php echo esc_html( (string) $item->read_count ); ?> نفر</span>
                                         <?php else : ?>
-                                            <span style="color: var(--oa-gray-400);">❌ خوانده نشده</span>
+                                            <span style="color: var(--persian-oa-gray-400);">❌ خوانده نشده</span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
@@ -101,8 +101,11 @@ $to = min($currentPage * $perPage, $total);
                                             }
                                         }
                                         $viewUrl = admin_url( 'admin.php?page=' . $viewPage . '&action=view&id=' . absint( $item->id ) );
+                                        if ( 'persian-oa-internal' === $viewPage ) {
+                                            $viewUrl = wp_nonce_url( $viewUrl, 'persian_oa_internal_view' );
+                                        }
                                         ?>
-                                        <a href="<?php echo esc_url( $viewUrl ); ?>" class="oa-btn oa-btn-outline" style="padding: 6px 12px; font-size: 13px;">
+                                        <a href="<?php echo esc_url( $viewUrl ); ?>" class="persian-oa-btn persian-oa-btn-outline" style="padding: 6px 12px; font-size: 13px;">
                                             👁️ مشاهده
                                         </a>
                                     </td>
@@ -113,21 +116,21 @@ $to = min($currentPage * $perPage, $total);
                 </div>
 
                 <?php if ( $totalPages > 1 ) : ?>
-                    <div class="oa-pagination" style="margin-top: 24px; padding: 16px; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <div class="persian-oa-pagination" style="margin-top: 24px; padding: 16px; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <?php
                         $baseUrl = admin_url( 'admin.php' );
                         $queryArgs = [ 'page' => 'persian-oa-cartable-sent' ];
                         ?>
                         <?php if ( $currentPage > 1 ) : ?>
-                            <a href="<?php echo esc_url( add_query_arg( array_merge( $queryArgs, [ 'paged' => $currentPage - 1 ] ), $baseUrl ) ); ?>" class="oa-btn oa-btn-outline" style="padding: 8px 16px;">
+                            <a href="<?php echo esc_url( add_query_arg( array_merge( $queryArgs, [ 'paged' => $currentPage - 1 ] ), $baseUrl ) ); ?>" class="persian-oa-btn persian-oa-btn-outline" style="padding: 8px 16px;">
                                 قبلی
                             </a>
                         <?php endif; ?>
-                        <span class="oa-pagination-info" style="font-size: 14px; color: var(--oa-gray-600); padding: 0 12px;">
+                        <span class="persian-oa-pagination-info" style="font-size: 14px; color: var(--persian-oa-gray-600); padding: 0 12px;">
                             صفحه <?php echo (int) $currentPage; ?> از <?php echo (int) $totalPages; ?>
                         </span>
                         <?php if ( $currentPage < $totalPages ) : ?>
-                            <a href="<?php echo esc_url( add_query_arg( array_merge( $queryArgs, [ 'paged' => $currentPage + 1 ] ), $baseUrl ) ); ?>" class="oa-btn oa-btn-outline" style="padding: 8px 16px;">
+                            <a href="<?php echo esc_url( add_query_arg( array_merge( $queryArgs, [ 'paged' => $currentPage + 1 ] ), $baseUrl ) ); ?>" class="persian-oa-btn persian-oa-btn-outline" style="padding: 8px 16px;">
                                 بعدی
                             </a>
                         <?php endif; ?>

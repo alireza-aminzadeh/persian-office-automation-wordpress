@@ -4,23 +4,23 @@
  */
 
 /* Input Groups */
-.oa-input-group {
+.persian-oa-input-group {
     position: relative;
     display: flex;
     align-items: center;
 }
-.oa-input-icon {
+.persian-oa-input-icon {
     position: absolute;
     right: 12px;
     color: #94a3b8;
     z-index: 1;
 }
-.oa-input-group .oa-input {
+.persian-oa-input-group .persian-oa-input {
     padding-right: 36px;
 }
 
 /* Priority Selector */
-.oa-priority-selector {
+.persian-oa-priority-selector {
     display: flex;
     gap: 8px;
 }

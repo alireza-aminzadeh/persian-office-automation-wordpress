@@ -2,12 +2,12 @@
 /**
  * Meeting Repository Interface
  * 
- * @package OfficeAutomation\Domain\Repository
+ * @package PersianOfficeAutomation\Domain\Repository
  */
 
-namespace OfficeAutomation\Domain\Repository;
+namespace PersianOfficeAutomation\Domain\Repository;
 
-use OfficeAutomation\Domain\Entity\Meeting;
+use PersianOfficeAutomation\Domain\Entity\Meeting;
 
 interface MeetingRepositoryInterface {
     public function save(Meeting $meeting);

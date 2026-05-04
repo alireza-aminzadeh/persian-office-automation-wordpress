@@ -6,8 +6,8 @@
  * @package OfficeAutomation
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-use OfficeAutomation\Common\JalaliDate;
-use OfficeAutomation\Common\UIHelper;
+use PersianOfficeAutomation\Common\JalaliDate;
+use PersianOfficeAutomation\Common\UIHelper;
 
 // Helper to get user display name safely (prefixed for Plugin Check).
 if ( ! function_exists( 'persian_oa_get_user_name_safe' ) ) {
@@ -17,48 +17,48 @@ if ( ! function_exists( 'persian_oa_get_user_name_safe' ) ) {
     }
 }
 
-$current_filter = isset( $_GET['filter'] ) ? sanitize_text_field( wp_unslash( $_GET['filter'] ) ) : 'my_tasks';
-if ( ! in_array( $current_filter, [ 'my_tasks', 'assigned_by_me' ], true ) ) {
-    $current_filter = 'my_tasks';
+// $task_list_filter set by TaskController::renderList().
+if ( ! isset( $task_list_filter ) || ! in_array( $task_list_filter, [ 'my_tasks', 'assigned_by_me' ], true ) ) {
+    $task_list_filter = 'my_tasks';
 }
 ?>
 
-<div class="oa-wrap">
+<div class="persian-oa-wrap">
     <!-- Header Section with Modern Filters -->
-    <div class="oa-header" style="padding: 24px; margin-bottom: 20px;">
-        <div class="oa-header-content" style="align-items: center;">
-            <div class="oa-title" style="margin: 0; font-size: 28px;">
-                <span class="oa-title-icon" style="width: 48px; height: 48px; font-size: 24px;"><?php echo wp_kses_post( UIHelper::getTitleIcon( '☑️' ) ); ?></span>
+    <div class="persian-oa-header" style="padding: 24px; margin-bottom: 20px;">
+        <div class="persian-oa-header-content" style="align-items: center;">
+            <div class="persian-oa-title" style="margin: 0; font-size: 28px;">
+                <span class="persian-oa-title-icon" style="width: 48px; height: 48px; font-size: 24px;"><?php echo wp_kses_post( UIHelper::getTitleIcon( '☑️' ) ); ?></span>
                 مدیریت وظایف
             </div>
             
-            <div class="oa-filter-bar">
-                <div class="oa-search-box">
-                    <input type="text" class="oa-input" placeholder="جستجو در وظایف..." id="oa-task-search-list">
+            <div class="persian-oa-filter-bar">
+                <div class="persian-oa-search-box">
+                    <input type="text" class="persian-oa-input" placeholder="جستجو در وظایف..." id="persian-oa-task-search-list">
                     <span class="dashicons dashicons-search"></span>
                 </div>
                 
-                <div class="oa-view-switcher-group">
-                    <a href="#" class="oa-btn-icon active" title="نمای لیست">
+                <div class="persian-oa-view-switcher-group">
+                    <a href="#" class="persian-oa-btn-icon active" title="نمای لیست">
                         <span class="dashicons dashicons-list-view"></span>
                     </a>
-                    <a href="<?php echo esc_url( add_query_arg( [ 'view' => 'kanban' ], admin_url( 'admin.php?page=persian-oa-tasks' ) ) ); ?>" class="oa-btn-icon" title="نمای کانبان">
+                    <a href="<?php echo esc_url( add_query_arg( [ 'view' => 'kanban' ], admin_url( 'admin.php?page=persian-oa-tasks' ) ) ); ?>" class="persian-oa-btn-icon" title="نمای کانبان">
                         <span class="dashicons dashicons-columns"></span>
                     </a>
                 </div>
                 
-                <a href="<?php echo esc_url( add_query_arg( [ 'action' => 'new' ], admin_url( 'admin.php?page=persian-oa-tasks' ) ) ); ?>" class="oa-btn oa-btn-primary">
+                <a href="<?php echo esc_url( add_query_arg( [ 'action' => 'new' ], admin_url( 'admin.php?page=persian-oa-tasks' ) ) ); ?>" class="persian-oa-btn persian-oa-btn-primary">
                     <span class="dashicons dashicons-plus-alt2"></span> وظیفه جدید
                 </a>
             </div>
         </div>
         
         <!-- Filter Tabs -->
-        <div class="oa-tabs" style="margin-top: 20px; box-shadow: none; border: 1px solid var(--oa-gray-200); padding: 4px;">
-            <a href="<?php echo esc_url( add_query_arg( [ 'filter' => 'my_tasks' ], admin_url( 'admin.php?page=persian-oa-tasks' ) ) ); ?>" class="oa-tab <?php echo esc_attr( ( $current_filter === 'my_tasks' ) ? 'active' : '' ); ?>">
+        <div class="persian-oa-tabs" style="margin-top: 20px; box-shadow: none; border: 1px solid var(--persian-oa-gray-200); padding: 4px;">
+            <a href="<?php echo esc_url( add_query_arg( [ 'filter' => 'my_tasks' ], admin_url( 'admin.php?page=persian-oa-tasks' ) ) ); ?>" class="persian-oa-tab <?php echo esc_attr( ( $task_list_filter === 'my_tasks' ) ? 'active' : '' ); ?>">
                 📥 وظایف من
             </a>
-            <a href="<?php echo esc_url( add_query_arg( [ 'filter' => 'assigned_by_me' ], admin_url( 'admin.php?page=persian-oa-tasks' ) ) ); ?>" class="oa-tab <?php echo esc_attr( ( $current_filter === 'assigned_by_me' ) ? 'active' : '' ); ?>">
+            <a href="<?php echo esc_url( add_query_arg( [ 'filter' => 'assigned_by_me' ], admin_url( 'admin.php?page=persian-oa-tasks' ) ) ); ?>" class="persian-oa-tab <?php echo esc_attr( ( $task_list_filter === 'assigned_by_me' ) ? 'active' : '' ); ?>">
                 📤 محول شده توسط من
             </a>
         </div>
@@ -66,7 +66,7 @@ if ( ! in_array( $current_filter, [ 'my_tasks', 'assigned_by_me' ], true ) ) {
 
     <!-- Task List Grid -->
     <?php if (!empty($tasks)) { ?>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;" id="oa-task-list-container">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;" id="persian-oa-task-list-container">
             <?php foreach ($tasks as $task) { 
                 $statusColors = [
                     'todo' => 'secondary',
@@ -90,10 +90,10 @@ if ( ! in_array( $current_filter, [ 'my_tasks', 'assigned_by_me' ], true ) ) {
                     'urgent' => '🔴'
                 ];
             ?>
-                <div class="oa-card oa-task-item" style="display: flex; flex-direction: column; height: 100%;">
+                <div class="persian-oa-card persian-oa-task-item" style="display: flex; flex-direction: column; height: 100%;">
                     <div style="padding: 20px; flex: 1;">
                         <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
-                            <span class="oa-badge oa-badge-<?php echo esc_attr( $statusColors[ $task->getStatus() ] ?? 'secondary' ); ?>">
+                            <span class="persian-oa-badge persian-oa-badge-<?php echo esc_attr( $statusColors[ $task->getStatus() ] ?? 'secondary' ); ?>">
                                 <?php echo esc_html( $statusLabels[ $task->getStatus() ] ?? $task->getStatus() ); ?>
                             </span>
                             <span title="اولویت">
@@ -101,16 +101,16 @@ if ( ! in_array( $current_filter, [ 'my_tasks', 'assigned_by_me' ], true ) ) {
                             </span>
                         </div>
                         
-                        <h3 class="oa-task-title" style="font-size: 18px; font-weight: 700; color: var(--oa-gray-900); margin: 0 0 8px 0;">
+                        <h3 class="persian-oa-task-title" style="font-size: 18px; font-weight: 700; color: var(--persian-oa-gray-900); margin: 0 0 8px 0;">
                             <?php echo esc_html($task->getTitle()); ?>
                         </h3>
                         
-                        <p style="color: var(--oa-gray-600); font-size: 14px; margin-bottom: 16px; line-height: 1.5;">
+                        <p style="color: var(--persian-oa-gray-600); font-size: 14px; margin-bottom: 16px; line-height: 1.5;">
                             <?php echo esc_html( wp_trim_words( $task->getDescription(), 20, '...' ) ); ?>
                         </p>
                         
                         <?php if ($task->getDeadline()): ?>
-                            <div style="font-size: 13px; color: var(--oa-gray-500); margin-bottom: 8px;">
+                            <div style="font-size: 13px; color: var(--persian-oa-gray-500); margin-bottom: 8px;">
                                 📅 مهلت: <?php echo esc_html( JalaliDate::format( $task->getDeadline(), 'date' ) ); ?>
                                 <?php 
                                     // Calculate days remaining
@@ -132,8 +132,8 @@ if ( ! in_array( $current_filter, [ 'my_tasks', 'assigned_by_me' ], true ) ) {
                             </div>
                         <?php endif; ?>
                         
-                        <div style="font-size: 13px; color: var(--oa-gray-500);">
-                            <?php if ($current_filter === 'my_tasks'): ?>
+                        <div style="font-size: 13px; color: var(--persian-oa-gray-500);">
+                            <?php if ($task_list_filter === 'my_tasks'): ?>
                                 👤 محول کننده: <?php echo esc_html( persian_oa_get_user_name_safe( $task->getAssignedBy() ) ); ?>
                             <?php else: ?>
                                 👤 مسئول: <?php echo esc_html( persian_oa_get_user_name_safe( $task->getAssignedTo() ) ); ?>
@@ -152,7 +152,7 @@ if ( ! in_array( $current_filter, [ 'my_tasks', 'assigned_by_me' ], true ) ) {
                         <span style="font-size: 12px; color: #6b7280;">
                             <?php echo esc_html( (string) $task->getProgress() ); ?>% تکمیل شده
                         </span>
-                        <a href="<?php echo esc_url( add_query_arg( [ 'action' => 'view', 'id' => $task->getId() ], admin_url( 'admin.php?page=persian-oa-tasks' ) ) ); ?>" class="oa-btn oa-btn-outline" style="padding: 6px 12px; font-size: 12px;">
+                        <a href="<?php echo esc_url( add_query_arg( [ 'action' => 'view', 'id' => $task->getId() ], admin_url( 'admin.php?page=persian-oa-tasks' ) ) ); ?>" class="persian-oa-btn persian-oa-btn-outline" style="padding: 6px 12px; font-size: 12px;">
                             مشاهده جزئیات
                         </a>
                     </div>
@@ -160,16 +160,16 @@ if ( ! in_array( $current_filter, [ 'my_tasks', 'assigned_by_me' ], true ) ) {
             <?php } ?>
         </div>
     <?php } else { ?>
-        <div class="oa-card">
+        <div class="persian-oa-card">
             <div style="padding: 60px; text-align: center;">
                 <div style="font-size: 64px; margin-bottom: 20px;">☑️</div>
-                <h3 style="font-size: 20px; font-weight: 700; color: var(--oa-gray-900);">
+                <h3 style="font-size: 20px; font-weight: 700; color: var(--persian-oa-gray-900);">
                     هیچ وظیفه‌ای یافت نشد
                 </h3>
-                <p style="color: var(--oa-gray-600); margin-bottom: 24px;">
+                <p style="color: var(--persian-oa-gray-600); margin-bottom: 24px;">
                     لیست وظایف شما خالی است.
                 </p>
-                <a href="<?php echo esc_url( add_query_arg( [ 'action' => 'new' ], admin_url( 'admin.php?page=persian-oa-tasks' ) ) ); ?>" class="oa-btn oa-btn-primary">
+                <a href="<?php echo esc_url( add_query_arg( [ 'action' => 'new' ], admin_url( 'admin.php?page=persian-oa-tasks' ) ) ); ?>" class="persian-oa-btn persian-oa-btn-primary">
                     ➕ تعریف اولین وظیفه
                 </a>
             </div>
@@ -177,4 +177,3 @@ if ( ! in_array( $current_filter, [ 'my_tasks', 'assigned_by_me' ], true ) ) {
     <?php } ?>
 </div>
 
-// Task search logic moved to assets/js/tasks.js

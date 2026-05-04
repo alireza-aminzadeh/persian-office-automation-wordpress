@@ -2,12 +2,12 @@
 /**
  * Meeting DTO
  * 
- * @package OfficeAutomation\Application\DTO
+ * @package PersianOfficeAutomation\Application\DTO
  */
 
-namespace OfficeAutomation\Application\DTO;
+namespace PersianOfficeAutomation\Application\DTO;
 
-use OfficeAutomation\Common\JalaliDate;
+use PersianOfficeAutomation\Common\JalaliDate;
 
 class MeetingDTO {
     

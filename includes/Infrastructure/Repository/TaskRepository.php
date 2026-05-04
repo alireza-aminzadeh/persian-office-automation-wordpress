@@ -3,7 +3,7 @@
  * Task Repository Implementation
  * Table name from $wpdb->prefix; dynamic parts via prepare().
  *
- * @package OfficeAutomation\Infrastructure\Repository
+ * @package PersianOfficeAutomation\Infrastructure\Repository
  * @phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery
  * @phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching
  * @phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
@@ -11,10 +11,10 @@
  * @phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter
  */
 
-namespace OfficeAutomation\Infrastructure\Repository;
+namespace PersianOfficeAutomation\Infrastructure\Repository;
 
-use OfficeAutomation\Domain\Entity\Task;
-use OfficeAutomation\Domain\Repository\TaskRepositoryInterface;
+use PersianOfficeAutomation\Domain\Entity\Task;
+use PersianOfficeAutomation\Domain\Repository\TaskRepositoryInterface;
 
 class TaskRepository implements TaskRepositoryInterface {
     
@@ -76,9 +76,8 @@ class TaskRepository implements TaskRepositoryInterface {
     
     public function findById($id) {
         global $wpdb;
-        $table = $this->table;
         // Table from prefix. phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-        $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM $table WHERE id = %d", $id), ARRAY_A);
+        $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}persian_oa_tasks WHERE id = %d", $id), ARRAY_A);
         
         if ($row) {
             return Task::fromArray($row);
@@ -89,9 +88,8 @@ class TaskRepository implements TaskRepositoryInterface {
     
     public function findByAssignee($userId, $status = null) {
         global $wpdb;
-        $table = $this->table;
         // Table from prefix. phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-        $sql = $wpdb->prepare("SELECT * FROM $table WHERE assigned_to = %d", $userId);
+        $sql = $wpdb->prepare("SELECT * FROM {$wpdb->prefix}persian_oa_tasks WHERE assigned_to = %d", $userId);
         
         if ($status) {
             $sql .= $wpdb->prepare(" AND status = %s", $status);
@@ -105,9 +103,8 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function findByCreator($userId, $status = null) {
         global $wpdb;
-        $table = $this->table;
         // Table from prefix. phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-        $sql = $wpdb->prepare("SELECT * FROM $table WHERE assigned_by = %d", $userId);
+        $sql = $wpdb->prepare("SELECT * FROM {$wpdb->prefix}persian_oa_tasks WHERE assigned_by = %d", $userId);
         
         if ($status) {
             $sql .= $wpdb->prepare(" AND status = %s", $status);
@@ -127,18 +124,16 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function findAll($limit = 50, $offset = 0) {
         global $wpdb;
-        $table = $this->table;
         // Table from prefix. phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-        $results = $wpdb->get_results($wpdb->prepare("SELECT * FROM $table ORDER BY created_at DESC LIMIT %d OFFSET %d", $limit, $offset), ARRAY_A);
+        $results = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$wpdb->prefix}persian_oa_tasks ORDER BY created_at DESC LIMIT %d OFFSET %d", $limit, $offset), ARRAY_A);
         return array_map([Task::class, 'fromArray'], $results);
     }
 
     public function findBetween($userId, $start, $end) {
         global $wpdb;
-        $table = $this->table;
         // Table from prefix. phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $results = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $table WHERE assigned_to = %d AND deadline >= %s AND deadline <= %s ORDER BY deadline ASC", 
+            "SELECT * FROM {$wpdb->prefix}persian_oa_tasks WHERE assigned_to = %d AND deadline >= %s AND deadline <= %s ORDER BY deadline ASC", 
             $userId, $start, $end
         ), ARRAY_A);
         return array_map([Task::class, 'fromArray'], $results);
@@ -146,9 +141,8 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function findSubtasks($parentId) {
         global $wpdb;
-        $table = $this->table;
         // Table from prefix. phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-        $results = $wpdb->get_results($wpdb->prepare("SELECT * FROM $table WHERE parent_id = %d ORDER BY created_at ASC", $parentId), ARRAY_A);
+        $results = $wpdb->get_results($wpdb->prepare("SELECT * FROM {$wpdb->prefix}persian_oa_tasks WHERE parent_id = %d ORDER BY created_at ASC", $parentId), ARRAY_A);
         return array_map([Task::class, 'fromArray'], $results);
     }
 
@@ -166,10 +160,9 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function getComments($taskId) {
         global $wpdb;
-        $tableComments = $this->tableComments;
         // Table from prefix. phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         return $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $tableComments WHERE task_id = %d ORDER BY created_at ASC", 
+            "SELECT * FROM {$wpdb->prefix}persian_oa_task_comments WHERE task_id = %d ORDER BY created_at ASC", 
             $taskId
         ), ARRAY_A);
     }
@@ -188,10 +181,9 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function getLogs($taskId) {
         global $wpdb;
-        $tableLogs = $this->tableLogs;
         // Table from prefix. phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         return $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $tableLogs WHERE task_id = %d ORDER BY created_at DESC", 
+            "SELECT * FROM {$wpdb->prefix}persian_oa_task_logs WHERE task_id = %d ORDER BY created_at DESC", 
             $taskId
         ), ARRAY_A);
     }
@@ -212,10 +204,9 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function getTimeLogs($taskId) {
         global $wpdb;
-        $tableTimeLogs = $this->tableTimeLogs;
         // Table from prefix. phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         return $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $tableTimeLogs WHERE task_id = %d ORDER BY start_time DESC", 
+            "SELECT * FROM {$wpdb->prefix}persian_oa_task_time_logs WHERE task_id = %d ORDER BY start_time DESC", 
             $taskId
         ), ARRAY_A);
     }
@@ -233,13 +224,11 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function getDependencies($taskId) {
         global $wpdb;
-        $tableDependencies = $this->tableDependencies;
-        $table = $this->table;
         // Tables from prefix. phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         return $wpdb->get_results($wpdb->prepare(
             "SELECT d.*, t.title as dependency_title, t.status as dependency_status 
-            FROM $tableDependencies d 
-            JOIN $table t ON d.dependency_id = t.id 
+            FROM {$wpdb->prefix}persian_oa_task_dependencies d 
+            JOIN {$wpdb->prefix}persian_oa_tasks t ON d.dependency_id = t.id 
             WHERE d.task_id = %d", 
             $taskId
         ), ARRAY_A);

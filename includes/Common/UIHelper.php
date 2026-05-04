@@ -2,10 +2,10 @@
 /**
  * UI Helper Functions
  * 
- * @package OfficeAutomation\Common
+ * @package PersianOfficeAutomation\Common
  */
 
-namespace OfficeAutomation\Common;
+namespace PersianOfficeAutomation\Common;
 
 /**
  * UI Helper Class
@@ -20,7 +20,7 @@ class UIHelper {
      * @return string HTML for the icon
      */
     public static function getTitleIcon($fallback_emoji = '📋') {
-        $icon_attachment_id = get_option('oa_title_icon_attachment_id', 0);
+        $icon_attachment_id = get_option('persian_oa_title_icon_attachment_id', 0);
         
         // If icon is uploaded, display it
         if ($icon_attachment_id && wp_attachment_is_image($icon_attachment_id)) {

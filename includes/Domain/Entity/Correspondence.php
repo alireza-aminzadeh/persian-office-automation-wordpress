@@ -5,7 +5,7 @@
  * @package OfficeAutomation
  */
 
-namespace OfficeAutomation\Domain\Entity;
+namespace PersianOfficeAutomation\Domain\Entity;
 
 class Correspondence {
     

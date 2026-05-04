@@ -5,9 +5,9 @@
  * @package OfficeAutomation
  */
 
-namespace OfficeAutomation\Domain\Repository;
+namespace PersianOfficeAutomation\Domain\Repository;
 
-use OfficeAutomation\Domain\Entity\Correspondence;
+use PersianOfficeAutomation\Domain\Entity\Correspondence;
 
 interface CorrespondenceRepositoryInterface {
     

@@ -5,12 +5,12 @@
  * @package OfficeAutomation
  */
 
-namespace OfficeAutomation\Presentation\Controllers;
+namespace PersianOfficeAutomation\Presentation\Controllers;
 
-use OfficeAutomation\Application\DTO\TaskDTO;
-use OfficeAutomation\Application\Services\TaskService;
-use OfficeAutomation\Infrastructure\Repository\TaskRepository;
-use OfficeAutomation\Common\JalaliDate;
+use PersianOfficeAutomation\Application\DTO\TaskDTO;
+use PersianOfficeAutomation\Application\Services\TaskService;
+use PersianOfficeAutomation\Infrastructure\Repository\TaskRepository;
+use PersianOfficeAutomation\Common\JalaliDate;
 
 class TaskController {
     
@@ -25,11 +25,35 @@ class TaskController {
      * Handle create task form submission
      */
     public function handleCreate() {
+        if (!current_user_can('read')) {
+            wp_die('شما مجوز دسترسی به این بخش را ندارید.');
+        }
         if (!isset($_POST['persian_oa_task_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['persian_oa_task_nonce'])), 'persian_oa_create_task')) {
             wp_die('امنیت فرم تایید نشد.');
         }
         
-        $dto = TaskDTO::fromRequest($_POST);
+        $data = [
+            'id' => isset($_POST['id']) ? sanitize_text_field(wp_unslash($_POST['id'])) : null,
+            'parent_id' => isset($_POST['parent_id']) ? sanitize_text_field(wp_unslash($_POST['parent_id'])) : null,
+            'title' => isset($_POST['title']) ? sanitize_text_field(wp_unslash($_POST['title'])) : '',
+            'description' => isset($_POST['description']) ? wp_kses_post(wp_unslash($_POST['description'])) : '',
+            'correspondence_id' => isset($_POST['correspondence_id']) ? sanitize_text_field(wp_unslash($_POST['correspondence_id'])) : null,
+            'assigned_to' => isset($_POST['assigned_to']) ? sanitize_text_field(wp_unslash($_POST['assigned_to'])) : null,
+            'priority' => isset($_POST['priority']) ? sanitize_text_field(wp_unslash($_POST['priority'])) : 'medium',
+            'status' => isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : 'todo',
+            'start_date' => isset($_POST['start_date']) ? sanitize_text_field(wp_unslash($_POST['start_date'])) : '',
+            'start_date_gregorian' => isset($_POST['start_date_gregorian']) ? sanitize_text_field(wp_unslash($_POST['start_date_gregorian'])) : '',
+            'deadline' => isset($_POST['deadline']) ? sanitize_text_field(wp_unslash($_POST['deadline'])) : '',
+            'deadline_gregorian' => isset($_POST['deadline_gregorian']) ? sanitize_text_field(wp_unslash($_POST['deadline_gregorian'])) : '',
+            'estimated_time' => isset($_POST['estimated_time']) ? sanitize_text_field(wp_unslash($_POST['estimated_time'])) : 0,
+            'category' => isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '',
+            'is_recurring' => isset($_POST['is_recurring']) ? sanitize_text_field(wp_unslash($_POST['is_recurring'])) : '',
+            'recurrence_pattern' => isset($_POST['recurrence_pattern']) ? sanitize_text_field(wp_unslash($_POST['recurrence_pattern'])) : '',
+            'checklist' => isset($_POST['checklist']) ? sanitize_text_field(wp_unslash($_POST['checklist'])) : null,
+            'progress' => isset($_POST['progress']) ? sanitize_text_field(wp_unslash($_POST['progress'])) : 0,
+            'tags' => isset($_POST['tags']) ? sanitize_text_field(wp_unslash($_POST['tags'])) : ''
+        ];
+        $dto = TaskDTO::fromRequest($data);
         $result = $this->service->createTask($dto);
         
         if ($result['success']) {
@@ -50,11 +74,35 @@ class TaskController {
      * Handle edit task form submission
      */
     public function handleEdit() {
+        if (!current_user_can('read')) {
+            wp_die('شما مجوز دسترسی به این بخش را ندارید.');
+        }
         if (!isset($_POST['persian_oa_task_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['persian_oa_task_nonce'])), 'persian_oa_edit_task')) {
             wp_die('امنیت فرم تایید نشد.');
         }
         
-        $dto = TaskDTO::fromRequest($_POST);
+        $data = [
+            'id' => isset($_POST['id']) ? sanitize_text_field(wp_unslash($_POST['id'])) : null,
+            'parent_id' => isset($_POST['parent_id']) ? sanitize_text_field(wp_unslash($_POST['parent_id'])) : null,
+            'title' => isset($_POST['title']) ? sanitize_text_field(wp_unslash($_POST['title'])) : '',
+            'description' => isset($_POST['description']) ? wp_kses_post(wp_unslash($_POST['description'])) : '',
+            'correspondence_id' => isset($_POST['correspondence_id']) ? sanitize_text_field(wp_unslash($_POST['correspondence_id'])) : null,
+            'assigned_to' => isset($_POST['assigned_to']) ? sanitize_text_field(wp_unslash($_POST['assigned_to'])) : null,
+            'priority' => isset($_POST['priority']) ? sanitize_text_field(wp_unslash($_POST['priority'])) : 'medium',
+            'status' => isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : 'todo',
+            'start_date' => isset($_POST['start_date']) ? sanitize_text_field(wp_unslash($_POST['start_date'])) : '',
+            'start_date_gregorian' => isset($_POST['start_date_gregorian']) ? sanitize_text_field(wp_unslash($_POST['start_date_gregorian'])) : '',
+            'deadline' => isset($_POST['deadline']) ? sanitize_text_field(wp_unslash($_POST['deadline'])) : '',
+            'deadline_gregorian' => isset($_POST['deadline_gregorian']) ? sanitize_text_field(wp_unslash($_POST['deadline_gregorian'])) : '',
+            'estimated_time' => isset($_POST['estimated_time']) ? sanitize_text_field(wp_unslash($_POST['estimated_time'])) : 0,
+            'category' => isset($_POST['category']) ? sanitize_text_field(wp_unslash($_POST['category'])) : '',
+            'is_recurring' => isset($_POST['is_recurring']) ? sanitize_text_field(wp_unslash($_POST['is_recurring'])) : '',
+            'recurrence_pattern' => isset($_POST['recurrence_pattern']) ? sanitize_text_field(wp_unslash($_POST['recurrence_pattern'])) : '',
+            'checklist' => isset($_POST['checklist']) ? sanitize_text_field(wp_unslash($_POST['checklist'])) : null,
+            'progress' => isset($_POST['progress']) ? sanitize_text_field(wp_unslash($_POST['progress'])) : 0,
+            'tags' => isset($_POST['tags']) ? sanitize_text_field(wp_unslash($_POST['tags'])) : ''
+        ];
+        $dto = TaskDTO::fromRequest($data);
         if (!$dto->id) {
             wp_die('شناسه وظیفه نامعتبر است.');
         }
@@ -94,6 +142,8 @@ class TaskController {
         if ( ! in_array( $filter, [ 'my_tasks', 'assigned_by_me' ], true ) ) {
             $filter = 'my_tasks';
         }
+
+        $task_list_filter = $filter;
         
         $current_user_id = get_current_user_id();
         
@@ -170,12 +220,12 @@ class TaskController {
         if ($result['success']) {
             $user = wp_get_current_user();
             $result['html'] = sprintf(
-                '<div class="oa-comment">
-                    <div class="oa-comment-header">
-                        <span class="oa-comment-author">%s</span>
-                        <span class="oa-comment-date">%s</span>
+                '<div class="persian-oa-comment">
+                    <div class="persian-oa-comment-header">
+                        <span class="persian-oa-comment-author">%s</span>
+                        <span class="persian-oa-comment-date">%s</span>
                     </div>
-                    <div class="oa-comment-body">%s</div>
+                    <div class="persian-oa-comment-body">%s</div>
                 </div>',
                 esc_html($user->display_name),
                 'لحظاتی پیش',

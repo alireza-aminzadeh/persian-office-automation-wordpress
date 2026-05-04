@@ -7,10 +7,10 @@
  * @phpcs:disable WordPress.DateTime.RestrictedFunctions.date_date -- Use gmdate()/JalaliDate.
  */
 
-namespace OfficeAutomation\Application\Services;
+namespace PersianOfficeAutomation\Application\Services;
 
-use OfficeAutomation\Infrastructure\Repository\ReportRepository;
-use OfficeAutomation\Common\JalaliDate;
+use PersianOfficeAutomation\Infrastructure\Repository\ReportRepository;
+use PersianOfficeAutomation\Common\JalaliDate;
 
 class ReportService {
     

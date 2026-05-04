@@ -2,10 +2,10 @@
 /**
  * Notification Entity
  * 
- * @package OfficeAutomation\Domain\Entity
+ * @package PersianOfficeAutomation\Domain\Entity
  */
 
-namespace OfficeAutomation\Domain\Entity;
+namespace PersianOfficeAutomation\Domain\Entity;
 
 class Notification {
     

@@ -9,10 +9,10 @@
  * @phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name is prefixed, params prepared.
  */
 
-namespace OfficeAutomation\Infrastructure\Repository;
+namespace PersianOfficeAutomation\Infrastructure\Repository;
 
-use OfficeAutomation\Domain\Entity\Correspondence;
-use OfficeAutomation\Domain\Repository\CorrespondenceRepositoryInterface;
+use PersianOfficeAutomation\Domain\Entity\Correspondence;
+use PersianOfficeAutomation\Domain\Repository\CorrespondenceRepositoryInterface;
 
 class CorrespondenceRepository implements CorrespondenceRepositoryInterface {
     
@@ -61,7 +61,6 @@ class CorrespondenceRepository implements CorrespondenceRepositoryInterface {
      * Get all correspondence by type
      */
     public function findByType($type, $filters = [], $limit = 50, $offset = 0) {
-        $table = $this->table;
         $where = $this->wpdb->prepare("WHERE type = %s", $type);
         
         // Apply filters
@@ -90,7 +89,7 @@ class CorrespondenceRepository implements CorrespondenceRepositoryInterface {
             $where .= $this->wpdb->prepare(" AND letter_date <= %s", $filters['date_to']);
         }
         
-        $sql = "SELECT * FROM $table {$where} ORDER BY created_at DESC LIMIT %d OFFSET %d";
+        $sql = "SELECT * FROM {$this->wpdb->prefix}persian_oa_correspondence {$where} ORDER BY created_at DESC LIMIT %d OFFSET %d";
         $results = $this->wpdb->get_results(
             $this->wpdb->prepare($sql, $limit, $offset),
             ARRAY_A
@@ -170,7 +169,7 @@ class CorrespondenceRepository implements CorrespondenceRepositoryInterface {
      * Check if number exists
      */
     public function numberExists($number, $excludeId = null) {
-        $sql = "SELECT COUNT(*) FROM {$this->table} WHERE number = %s";
+        $sql = "SELECT COUNT(*) FROM {$this->wpdb->prefix}persian_oa_correspondence WHERE number = %s";
         $params = [$number];
         
         if ($excludeId !== null) {
@@ -187,7 +186,7 @@ class CorrespondenceRepository implements CorrespondenceRepositoryInterface {
      * Generate next letter number
      */
     public function generateNextNumber($type, $prefix = '') {
-        $sql = "SELECT number FROM {$this->table} WHERE type = %s AND number LIKE %s ORDER BY id DESC LIMIT 1";
+        $sql = "SELECT number FROM {$this->wpdb->prefix}persian_oa_correspondence WHERE type = %s AND number LIKE %s ORDER BY id DESC LIMIT 1";
         $lastNumber = $this->wpdb->get_var(
             $this->wpdb->prepare($sql, $type, $prefix . '%')
         );
@@ -207,7 +206,7 @@ class CorrespondenceRepository implements CorrespondenceRepositoryInterface {
      * Get correspondence count by status
      */
     public function countByStatus($type, $status) {
-        $sql = "SELECT COUNT(*) FROM {$this->table} WHERE type = %s AND status = %s";
+        $sql = "SELECT COUNT(*) FROM {$this->wpdb->prefix}persian_oa_correspondence WHERE type = %s AND status = %s";
         return $this->wpdb->get_var($this->wpdb->prepare($sql, $type, $status));
     }
 
@@ -215,7 +214,7 @@ class CorrespondenceRepository implements CorrespondenceRepositoryInterface {
      * Find correspondence with deadline in range
      */
     public function findDeadlinesBetween($start, $end) {
-        $sql = "SELECT * FROM {$this->table} WHERE deadline >= %s AND deadline <= %s ORDER BY deadline ASC";
+        $sql = "SELECT * FROM {$this->wpdb->prefix}persian_oa_correspondence WHERE deadline >= %s AND deadline <= %s ORDER BY deadline ASC";
         $results = $this->wpdb->get_results($this->wpdb->prepare($sql, $start, $end), ARRAY_A);
         
         $entities = [];
@@ -266,7 +265,7 @@ class CorrespondenceRepository implements CorrespondenceRepositoryInterface {
      * @return array<\stdClass>
      */
     public function getRecent($limit = 10) {
-        $sql = "SELECT * FROM {$this->table} ORDER BY created_at DESC LIMIT %d";
+        $sql = "SELECT * FROM {$this->wpdb->prefix}persian_oa_correspondence ORDER BY created_at DESC LIMIT %d";
         return $this->wpdb->get_results($this->wpdb->prepare($sql, $limit), OBJECT);
     }
 }

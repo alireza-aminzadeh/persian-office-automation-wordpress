@@ -5,9 +5,43 @@
  * @package OfficeAutomation
  */
 
-namespace OfficeAutomation\Presentation\Controllers;
+namespace PersianOfficeAutomation\Presentation\Controllers;
 
 class SettingsController {
+
+    /**
+     * GET flash (?message=) requires a valid screen nonce; optional nonce in URL must verify when present.
+     */
+    private function verify_settings_screen_get(): void {
+        if ( isset( $_GET['persian_oa_settings_nonce'] ) ) {
+            if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['persian_oa_settings_nonce'] ) ), 'persian_oa_settings_screen' ) ) {
+                wp_die( esc_html__( 'Security check failed.', 'persian-office-automation' ), '', [ 'response' => 403 ] );
+            }
+            return;
+        }
+        if ( isset( $_GET['message'] ) && $_GET['message'] !== '' ) {
+            wp_die( esc_html__( 'Security check failed.', 'persian-office-automation' ), '', [ 'response' => 403 ] );
+        }
+    }
+
+    /**
+     * Redirect after save with flash message and screen nonce.
+     *
+     * @param string $tab Tab slug.
+     */
+    private function redirect_settings_success( string $tab ): void {
+        $redirect_url = add_query_arg(
+            [
+                'page'                      => 'persian-oa-settings',
+                'tab'                       => $tab,
+                'message'                   => 'success',
+                'persian_oa_settings_nonce' => wp_create_nonce( 'persian_oa_settings_screen' ),
+            ],
+            admin_url( 'admin.php' )
+        );
+        wp_safe_redirect( $redirect_url );
+        exit;
+    }
     
     /**
      * Handle general settings submission
@@ -33,6 +67,7 @@ class SettingsController {
         }
         
         // Handle icon upload
+        // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Multipart $_FILES; unslashed below, then is_uploaded_file() and wp_handle_upload().
         if ( ! empty( $_FILES['persian_oa_title_icon']['name'] ) && isset( $_FILES['persian_oa_title_icon']['error'] ) && (int) $_FILES['persian_oa_title_icon']['error'] === UPLOAD_ERR_OK ) {
                 // Include WordPress file handling functions
                 if (!function_exists('wp_handle_upload')) {
@@ -41,6 +76,17 @@ class SettingsController {
                 if (!function_exists('wp_generate_attachment_metadata')) {
                     require_once(ABSPATH . 'wp-admin/includes/image.php');
                 }
+
+                $file = wp_unslash( $_FILES['persian_oa_title_icon'] );
+                // phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+                $file = is_array( $file ) ? [
+                    'name'     => sanitize_file_name( isset( $file['name'] ) ? (string) $file['name'] : '' ),
+                    'type'     => isset( $file['type'] ) ? sanitize_mime_type( (string) $file['type'] ) : '',
+                    'tmp_name' => isset( $file['tmp_name'] ) ? sanitize_text_field( (string) $file['tmp_name'] ) : '',
+                    'error'    => isset( $file['error'] ) ? (int) $file['error'] : UPLOAD_ERR_NO_FILE,
+                    'size'     => isset( $file['size'] ) ? (int) $file['size'] : 0,
+                ] : [];
+                if ( ! empty( $file['tmp_name'] ) && is_uploaded_file( $file['tmp_name'] ) ) {
                 
                 // Delete old icon if exists
                 $old_icon_id = get_option('persian_oa_title_icon_attachment_id', 0);
@@ -49,12 +95,12 @@ class SettingsController {
                 }
                 
                 // Upload new icon
-                $upload = wp_handle_upload($_FILES['persian_oa_title_icon'], ['test_form' => false]);
+                $upload = wp_handle_upload($file, ['test_form' => false]);
                 
                 if ( ! isset( $upload['error'] ) ) {
-                    $original_filename = isset( $_FILES['persian_oa_title_icon']['name'] ) ? sanitize_file_name( wp_unslash( $_FILES['persian_oa_title_icon']['name'] ) ) : 'icon';
+                    $original_filename = $file['name'];
                     $attachment_id = wp_insert_attachment([
-                        'post_mime_type' => $upload['type'],
+                        'post_mime_type' => sanitize_mime_type( $upload['type'] ),
                         'post_title' => sanitize_file_name( pathinfo( $original_filename, PATHINFO_FILENAME ) ),
                         'post_content' => '',
                         'post_status' => 'inherit'
@@ -65,17 +111,10 @@ class SettingsController {
                         update_option( 'persian_oa_title_icon_attachment_id', $attachment_id );
                     }
                 }
-        }
+                } // end is_uploaded_file
+        } // end $_FILES check
         
-        // Redirect back with success message
-        $redirect_url = add_query_arg([
-            'page' => 'persian-oa-settings',
-            'tab' => 'general',
-            'message' => 'success'
-        ], admin_url('admin.php'));
-        
-        wp_safe_redirect( $redirect_url );
-        exit;
+        $this->redirect_settings_success( 'general' );
     }
     
     /**
@@ -93,7 +132,7 @@ class SettingsController {
         }
         
         // Save max upload size
-        $max_size = isset($_POST['persian_oa_max_upload_size']) ? intval($_POST['persian_oa_max_upload_size']) : 10;
+        $max_size = isset($_POST['persian_oa_max_upload_size']) ? intval(sanitize_text_field(wp_unslash($_POST['persian_oa_max_upload_size']))) : 10;
         if ($max_size < 1) $max_size = 1;
         if ($max_size > 100) $max_size = 100;
         update_option('persian_oa_max_upload_size', $max_size);
@@ -119,15 +158,7 @@ class SettingsController {
         
         update_option('persian_oa_allowed_types', array_unique($allowed_types));
         
-        // Redirect back with success message
-        $redirect_url = add_query_arg([
-            'page' => 'persian-oa-settings',
-            'tab' => 'upload',
-            'message' => 'success'
-        ], admin_url('admin.php'));
-        
-        wp_safe_redirect( $redirect_url );
-        exit;
+        $this->redirect_settings_success( 'upload' );
     }
 
     /**
@@ -190,15 +221,7 @@ class SettingsController {
             }
         }
 
-        // Redirect back with success message
-        $redirect_url = add_query_arg([
-            'page' => 'persian-oa-settings',
-            'tab' => 'workflow',
-            'message' => 'success'
-        ], admin_url('admin.php'));
-        
-        wp_safe_redirect( $redirect_url );
-        exit;
+        $this->redirect_settings_success( 'workflow' );
     }
     
     /**
@@ -240,15 +263,7 @@ class SettingsController {
         
         update_option('persian_oa_incoming_categories', $categories);
         
-        // Redirect back with success message
-        $redirect_url = add_query_arg([
-            'page' => 'persian-oa-settings',
-            'tab' => 'categories',
-            'message' => 'success'
-        ], admin_url('admin.php'));
-        
-        wp_safe_redirect( $redirect_url );
-        exit;
+        $this->redirect_settings_success( 'categories' );
     }
 
     /**
@@ -259,7 +274,18 @@ class SettingsController {
         if (!current_user_can('manage_options')) {
             wp_die('شما مجوز دسترسی به تنظیمات ندارید.');
         }
-        
+
+               $this->verify_settings_screen_get();
+
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only screen routing; verify_settings_screen_get() requires nonce when ?message= is set.
+        $allowed_tabs = [ 'general', 'upload', 'numbering', 'categories', 'workflow', 'advanced' ];
+        $active_tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'general';
+        if ( ! in_array( $active_tab, $allowed_tabs, true ) ) {
+            $active_tab = 'general';
+        }
+        $settings_message = isset( $_GET['message'] ) ? sanitize_text_field( wp_unslash( $_GET['message'] ) ) : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
+
         // Localize script for workflow builder
         $workflows = get_option('persian_oa_workflow_definitions', []);
         global $wp_roles;

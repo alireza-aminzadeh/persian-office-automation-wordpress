@@ -2,15 +2,15 @@
 /**
  * Meeting Service
  * 
- * @package OfficeAutomation\Application\Services
+ * @package PersianOfficeAutomation\Application\Services
  */
 
-namespace OfficeAutomation\Application\Services;
+namespace PersianOfficeAutomation\Application\Services;
 
-use OfficeAutomation\Domain\Entity\Meeting;
-use OfficeAutomation\Domain\Repository\MeetingRepositoryInterface;
-use OfficeAutomation\Application\DTO\MeetingDTO;
-use OfficeAutomation\Common\JalaliDate;
+use PersianOfficeAutomation\Domain\Entity\Meeting;
+use PersianOfficeAutomation\Domain\Repository\MeetingRepositoryInterface;
+use PersianOfficeAutomation\Application\DTO\MeetingDTO;
+use PersianOfficeAutomation\Common\JalaliDate;
 
 class MeetingService {
     

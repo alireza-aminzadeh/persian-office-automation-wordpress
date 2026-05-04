@@ -3,11 +3,11 @@
  * Jalali Date Helper
  * Uses gmdate() for timezone-safe output.
  *
- * @package OfficeAutomation\Common
+ * @package PersianOfficeAutomation\Common
  * @phpcs:disable WordPress.DateTime.RestrictedFunctions.date_date -- Use gmdate() throughout.
  */
 
-namespace OfficeAutomation\Common;
+namespace PersianOfficeAutomation\Common;
 
 /**
  * Persian (Jalali) Date Converter

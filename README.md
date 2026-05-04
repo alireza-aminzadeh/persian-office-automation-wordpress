@@ -1,6 +1,32 @@
 # Persian Office Automation SaaS
 
-[![WordPress](https://img.shields.io/badge/WordPress-6.0%2B-21759B?logo=wordpress)](https://wordpress.org)
+<p align="center">
+  <a href="https://wordpress.org/plugins/persian-office-automation/">
+    <img src="https://img.shields.io/wordpress/plugin/v/persian-office-automation?logo=wordpress&logoColor=white&label=WordPress.org&color=21759B" alt="Latest version on WordPress.org" />
+  </a>
+  <a href="https://wordpress.org/plugins/persian-office-automation/">
+    <img src="https://img.shields.io/wordpress/plugin/installs/persian-office-automation?logo=wordpress&logoColor=white&label=active%20installs&color=46b450" alt="Active installs" />
+  </a>
+  <a href="https://wordpress.org/plugins/persian-office-automation/">
+    <img src="https://img.shields.io/wordpress/plugin/dt/persian-office-automation?logo=wordpress&logoColor=white&label=downloads&color=0073AA" alt="Total downloads" />
+  </a>
+</p>
+
+<h3 align="center">مخزن رسمی وردپرس · WordPress Plugin Directory</h3>
+
+<p align="center">
+  <a href="https://wordpress.org/plugins/persian-office-automation/"><b>دانلود، بررسی امتیاز و نصب مستقیم از وردپرس</b></a>
+</p>
+<p align="center">
+  <a href="https://wordpress.org/plugins/persian-office-automation/"><b>Download, reviews &amp; one-click install — WordPress.org</b></a>
+</p>
+<p align="center">
+  <a href="https://wordpress.org/plugins/persian-office-automation/"><code>https://wordpress.org/plugins/persian-office-automation/</code></a>
+</p>
+
+---
+
+[![WordPress](https://img.shields.io/badge/WordPress-6.0%2B-21759B?logo=wordpress)](https://wordpress.org/plugins/persian-office-automation/)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-777BB4?logo=php)](https://php.net)
 [![License](https://img.shields.io/badge/License-GPLv2-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 
@@ -35,7 +61,7 @@ A full-featured office automation, correspondence (Dabirkhane) and task manageme
 - **جلسات:** ثبت جلسات، تاریخ و مکان، شرکت‌کنندگان و یادداشت.
 - **تقویم:** نمایش تقویم شمسی با رویدادهای نامه و جلسه.
 - **گزارشات:** گزارشات آماری برای مدیر (دسترسی با نقش مدیر).
-- **نقش‌ها و دسترسی:** قابلیت‌های سفارشی (مثل `oa_create_letter`, `oa_view_letter`) برای کنترل دسترسی دقیق.
+- **نقش‌ها و دسترسی:** قابلیت‌های سفارشی (مثل `persian_oa_create_letter`, `persian_oa_view_letter`) برای کنترل دسترسی دقیق.
 - **تاریخ شمسی (جلالی):** پشتیبانی کامل از تاریخ جلالی در فرم‌ها و لیست‌ها.
 - **رابط کاربری:** داشبورد و منوی فارسی با طراحی واکنش‌گرا.
 
@@ -54,7 +80,7 @@ A full-featured office automation, correspondence (Dabirkhane) and task manageme
 - **Meetings:** Register meetings, date and location, attendees and notes.
 - **Calendar:** Jalali calendar view with letter and meeting events.
 - **Reports:** Statistical reports for administrators.
-- **Roles & capabilities:** Custom capabilities (e.g. `oa_create_letter`, `oa_view_letter`) for fine-grained access control.
+- **Roles & capabilities:** Custom capabilities (e.g. `persian_oa_create_letter`, `persian_oa_view_letter`) for fine-grained access control.
 - **Jalali date:** Full support for Persian (Jalali) dates in forms and lists.
 - **UI:** Persian dashboard and menu with a responsive layout.
 
@@ -94,7 +120,7 @@ A full-featured office automation, correspondence (Dabirkhane) and task manageme
 1. Clone the repository into your plugins directory:
    ```bash
    cd wp-content/plugins
-   git clone https://github.com/syeedalireza/persian-office-automation.git
+   git clone https://github.com/alireza-aminzadeh/persian-office-automation.git
    ```
 2. In WordPress admin go to **Plugins** and activate **Persian Office Automation SaaS**.
 3. Open **اتوماسیون اداری** in the admin menu and complete settings if needed.
@@ -139,7 +165,7 @@ Architecture follows **Clean Architecture**-style layering: Domain → Applicati
 ## Developer
 
 **Alireza Aminzadeh**  
-- GitHub: [@syeedalireza](https://github.com/syeedalireza)  
+- GitHub: [@alireza-aminzadeh](https://github.com/alireza-aminzadeh)  
 - LinkedIn: [alirezaaminzadeh](https://linkedin.com/in/alirezaaminzadeh)
 
 ---

@@ -4,27 +4,31 @@
  * phpcs:ignore PluginCheck.Security.MissingDirectFileAccessProtection -- ABSPATH check follows namespace (PHP requires namespace first).
  * phpcs:disable WordPress.Security.NonceVerification.Recommended -- Shortcode output; GET/POST handled in controllers with nonce.
  */
-namespace OfficeAutomation\Presentation\Frontend;
+namespace PersianOfficeAutomation\Presentation\Frontend;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use OfficeAutomation\Presentation\Controllers\CartableController;
-use OfficeAutomation\Presentation\Controllers\IncomingLetterController;
-use OfficeAutomation\Presentation\Controllers\SettingsController;
+use PersianOfficeAutomation\Presentation\Controllers\CartableController;
+use PersianOfficeAutomation\Presentation\Controllers\IncomingLetterController;
+use PersianOfficeAutomation\Presentation\Controllers\OutgoingLetterController;
+use PersianOfficeAutomation\Presentation\Controllers\SettingsController;
 
 class ShortcodeManager {
     private $cartableController;
     private $incomingController;
+    private $outgoingController;
     private $settingsController;
 
     public function __construct() {
         $this->cartableController = new CartableController();
         $this->incomingController = new IncomingLetterController();
+        $this->outgoingController = new OutgoingLetterController();
         $this->settingsController = new SettingsController();
 
-        add_shortcode('office_automation', [$this, 'renderShortcode']);
+        add_shortcode( PERSIAN_OA_SHORTCODE_TAG, [ $this, 'renderShortcode' ] );
+        add_shortcode( PERSIAN_OA_SHORTCODE_LEGACY, [ $this, 'renderShortcode' ] );
         add_action('wp_enqueue_scripts', [$this, 'enqueueAssets']);
         
         // Handle custom redirects for frontend forms
@@ -37,8 +41,12 @@ class ShortcodeManager {
     public function enqueueAssets() {
         global $post;
         
-        // Check if we are on a post/page and it has the shortcode
-        if (!is_a($post, 'WP_Post') || !has_shortcode($post->post_content, 'office_automation')) {
+        // Enqueue if the current post contains the registered shortcode (or legacy tag for asset compatibility).
+        if ( ! is_a( $post, 'WP_Post' ) ) {
+            return;
+        }
+        $content = (string) $post->post_content;
+        if ( ! has_shortcode( $content, PERSIAN_OA_SHORTCODE_TAG ) && ! has_shortcode( $content, PERSIAN_OA_SHORTCODE_LEGACY ) ) {
             return;
         }
 
@@ -46,12 +54,12 @@ class ShortcodeManager {
         // phpcs:ignore PluginCheck.CodeAnalysis.EnqueuedResourceOffloading.OffloadedContent -- Local URL via plugin_dir_url().
         wp_enqueue_style( 'vazirmatn', plugin_dir_url( PERSIAN_OA_PLUGIN_FILE ) . 'assets/fonts/vazirmatn/style.css', [], '33.003' );
         
-        // Inline styles for font - Scoped to .oa-wrap
+        // Inline styles for font - Scoped to .persian-oa-wrap
         wp_add_inline_style('vazirmatn', '
-            .oa-wrap {
+            .persian-oa-wrap {
                 font-family: "Vazirmatn", "Tahoma", "Iranian Sans", "Arial", sans-serif !important;
             }
-            .oa-wrap * {
+            .persian-oa-wrap * {
                 font-family: "Vazirmatn", "Tahoma", "Iranian Sans", "Arial", sans-serif;
             }
         ');
@@ -62,7 +70,7 @@ class ShortcodeManager {
         // Fix for admin styles on frontend
         wp_add_inline_style('persian-oa-admin', '
             /* Frontend specific fixes */
-            .oa-wrap {
+            .persian-oa-wrap {
                 margin: 20px 0;
                 background: #f9fafb;
                 border-radius: 8px;
@@ -74,7 +82,7 @@ class ShortcodeManager {
         wp_enqueue_script('chartjs', PERSIAN_OA_ASSETS_URL . 'js/vendor/chart.umd.min.js', [], '4.4.0', true);
         
         // Alpine.js (Local)
-        wp_enqueue_script('alpinejs', PERSIAN_OA_ASSETS_URL . 'js/vendor/alpine.min.js', [], '3.13.3', true);
+        wp_enqueue_script('alpinejs', PERSIAN_OA_ASSETS_URL . 'js/vendor/alpine.min.js', [], '3.15.9', true);
         
         // Ensure jQuery is loaded
         wp_enqueue_script('jquery');
@@ -100,7 +108,7 @@ class ShortcodeManager {
      */
     public function renderShortcode($atts) {
         if (!is_user_logged_in()) {
-            return '<div class="oa-message oa-error" style="padding: 20px; background: #fee2e2; color: #b91c1c; border-radius: 8px; text-align: center;">لطفا برای دسترسی به اتوماسیون اداری، ابتدا وارد سایت شوید.</div>';
+            return '<div class="persian-oa-message persian-oa-error" style="padding: 20px; background: #fee2e2; color: #b91c1c; border-radius: 8px; text-align: center;">لطفا برای دسترسی به اتوماسیون اداری، ابتدا وارد سایت شوید.</div>';
         }
 
         // Parse attributes
@@ -120,7 +128,7 @@ class ShortcodeManager {
 
         ob_start();
         
-        echo '<div class="oa-wrap oa-frontend-view">';
+        echo '<div class="persian-oa-wrap persian-oa-frontend-view">';
         
         // Navigation Bar for Frontend
         $this->renderFrontendNav($view);
@@ -128,9 +136,9 @@ class ShortcodeManager {
         switch ($view) {
             case 'persian-oa-incoming':
             case 'persian-oa-incoming-letters':
-                // Check permissions logic copied from AdminMenu (oa_view_letter from RoleService)
-                if (!current_user_can('oa_view_letter') && !current_user_can('manage_options')) {
-                     echo '<div class="oa-alert oa-alert-danger">شما مجوز دسترسی به این بخش را ندارید.</div>';
+                // Check permissions logic copied from AdminMenu (persian_oa_view_letter from RoleService)
+                if (!current_user_can('persian_oa_view_letter') && !current_user_can('manage_options')) {
+                     echo '<div class="persian-oa-alert persian-oa-alert-danger">شما مجوز دسترسی به این بخش را ندارید.</div>';
                 } else {
                     $action = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : '';
                     $get_id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
@@ -139,13 +147,17 @@ class ShortcodeManager {
                     } elseif ( $action === 'edit' && $get_id ) {
                         $this->incomingController->renderForm();
                     } else {
-                        require PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/incoming.php';
+                        $this->incomingController->renderList();
                     }
                 }
                 break;
 
             case 'persian-oa-outgoing':
-                require PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/outgoing.php'; 
+                if ( ! current_user_can( 'persian_oa_view_letter' ) && ! current_user_can( 'manage_options' ) ) {
+                    echo '<div class="persian-oa-alert persian-oa-alert-danger">شما مجوز دسترسی به این بخش را ندارید.</div>';
+                } else {
+                    $this->outgoingController->renderList();
+                }
                 break;
                 
             case 'persian-oa-cartable-inbox':
@@ -172,15 +184,15 @@ class ShortcodeManager {
                  if (current_user_can('manage_options')) {
                     require PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/users.php';
                  } else {
-                    echo '<div class="oa-alert oa-alert-danger">دسترسی محدود شده است.</div>';
+                    echo '<div class="persian-oa-alert persian-oa-alert-danger">دسترسی محدود شده است.</div>';
                  }
                 break;
                 
             case 'persian-oa-settings':
                  if (current_user_can('manage_options')) {
-                    require PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/settings.php';
+                    $this->settingsController->renderSettings();
                  } else {
-                    echo '<div class="oa-alert oa-alert-danger">دسترسی محدود شده است.</div>';
+                    echo '<div class="persian-oa-alert persian-oa-alert-danger">دسترسی محدود شده است.</div>';
                  }
                 break;
 
@@ -190,7 +202,7 @@ class ShortcodeManager {
                 break;
         }
 
-        echo '</div>'; // End oa-wrap
+        echo '</div>'; // End persian-oa-wrap
 
         return ob_get_clean();
     }
@@ -211,12 +223,12 @@ class ShortcodeManager {
             $menu_items['persian-oa-settings'] = ['title' => 'تنظیمات', 'icon' => '⚙️'];
         }
         
-        echo '<div class="oa-frontend-nav" style="margin-bottom: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; display: flex; gap: 10px; flex-wrap: wrap;">';
+        echo '<div class="persian-oa-frontend-nav" style="margin-bottom: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; display: flex; gap: 10px; flex-wrap: wrap;">';
         foreach ( $menu_items as $slug => $item ) {
             $active = ( $slug === $current_view || ( $slug === 'persian-oa-incoming-letters' && $current_view === 'persian-oa-incoming' ) ) ? 'background: #e0e7ff; color: #4338ca;' : 'background: #fff;';
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- slug, active, icon, title escaped via esc_attr/esc_html in printf.
             printf(
-                '<a href="?page=%1$s" class="oa-btn oa-btn-outline" style="%2$s text-decoration: none;">%3$s %4$s</a>',
+                '<a href="?page=%1$s" class="persian-oa-btn persian-oa-btn-outline" style="%2$s text-decoration: none;">%3$s %4$s</a>',
                 esc_attr( $slug ),
                 esc_attr( $active ),
                 esc_html( $item['icon'] ),

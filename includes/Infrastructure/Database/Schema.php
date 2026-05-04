@@ -5,7 +5,7 @@
  * @package OfficeAutomation
  */
 
-namespace OfficeAutomation\Infrastructure\Database;
+namespace PersianOfficeAutomation\Infrastructure\Database;
 
 class Schema {
     

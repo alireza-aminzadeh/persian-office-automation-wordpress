@@ -2,12 +2,12 @@
 /**
  * Task Repository Interface
  * 
- * @package OfficeAutomation\Domain\Repository
+ * @package PersianOfficeAutomation\Domain\Repository
  */
 
-namespace OfficeAutomation\Domain\Repository;
+namespace PersianOfficeAutomation\Domain\Repository;
 
-use OfficeAutomation\Domain\Entity\Task;
+use PersianOfficeAutomation\Domain\Entity\Task;
 
 interface TaskRepositoryInterface {
     public function save(Task $task);

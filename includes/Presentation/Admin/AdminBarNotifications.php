@@ -3,13 +3,13 @@
  * Admin Bar Notifications
  * Adds a beautiful notifications dropdown to the WordPress admin bar.
  *
- * @package OfficeAutomation\Presentation\Admin
+ * @package PersianOfficeAutomation\Presentation\Admin
  */
 
-namespace OfficeAutomation\Presentation\Admin;
+namespace PersianOfficeAutomation\Presentation\Admin;
 
-use OfficeAutomation\Application\Services\NotificationService;
-use OfficeAutomation\Common\JalaliDate;
+use PersianOfficeAutomation\Application\Services\NotificationService;
+use PersianOfficeAutomation\Common\JalaliDate;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class AdminBarNotifications {
 
 	private const MAX_ITEMS = 10;
-	private const NODE_ID   = 'oa-notifications';
+	private const NODE_ID   = 'persian-oa-notifications';
 
 	public function __construct() {
 		add_action( 'admin_bar_menu', [ $this, 'addNotificationsToAdminBar' ], 999 );
@@ -46,7 +46,7 @@ class AdminBarNotifications {
 			'title' => $title,
 			'href'  => admin_url( 'admin.php?page=persian-oa-cartable-inbox' ),
 			'meta'  => [
-				'class' => 'oa-admin-bar-notifications',
+				'class' => 'persian-oa-admin-bar-notifications',
 				'html'  => true,
 			],
 		] );
@@ -55,10 +55,10 @@ class AdminBarNotifications {
 		if ( $count === 0 ) {
 			$wp_admin_bar->add_node( [
 				'parent' => self::NODE_ID,
-				'id'     => 'oa-notifications-empty',
-				'title'  => '<span class="oa-ab-notice oa-ab-notice--empty">اعلان جدیدی ندارید</span>',
+				'id'     => 'persian-oa-notifications-empty',
+				'title'  => '<span class="persian-oa-ab-notice persian-oa-ab-notice--empty">اعلان جدیدی ندارید</span>',
 				'href'   => '#',
-				'meta'   => [ 'class' => 'oa-ab-empty', 'html' => true ],
+				'meta'   => [ 'class' => 'persian-oa-ab-empty', 'html' => true ],
 			] );
 		} else {
 			foreach ( $notifications as $n ) {
@@ -66,11 +66,11 @@ class AdminBarNotifications {
 				$href = ! empty( $n->link ) ? admin_url( $n->link ) : admin_url( 'admin.php?page=persian-oa-cartable-inbox' );
 				$wp_admin_bar->add_node( [
 					'parent' => self::NODE_ID,
-					'id'     => 'oa-notification-' . (int) $n->id,
+					'id'     => 'persian-oa-notification-' . (int) $n->id,
 					'title'  => $itemTitle,
 					'href'   => esc_url( $href ),
 					'meta'   => [
-						'class' => 'oa-ab-notification-item',
+						'class' => 'persian-oa-ab-notification-item',
 						'title' => esc_attr( wp_strip_all_tags( $n->message ) ),
 						'html'  => true,
 					],
@@ -89,19 +89,19 @@ class AdminBarNotifications {
 
 		$wp_admin_bar->add_node( [
 			'parent' => self::NODE_ID,
-			'id'     => 'oa-notifications-view-all',
-			'title'  => '<span class="oa-ab-footer-link">📥 مشاهده صندوق ورودی</span>',
+			'id'     => 'persian-oa-notifications-view-all',
+			'title'  => '<span class="persian-oa-ab-footer-link">📥 مشاهده صندوق ورودی</span>',
 			'href'   => $viewAllUrl,
-			'meta'   => [ 'class' => 'oa-ab-footer', 'html' => true ],
+			'meta'   => [ 'class' => 'persian-oa-ab-footer', 'html' => true ],
 		] );
 
 		if ( $count > 0 ) {
 			$wp_admin_bar->add_node( [
 				'parent' => self::NODE_ID,
-				'id'     => 'oa-notifications-mark-all',
-				'title'  => '<span class="oa-ab-footer-link oa-ab-mark-all">✓ همه را خواندم</span>',
+				'id'     => 'persian-oa-notifications-mark-all',
+				'title'  => '<span class="persian-oa-ab-footer-link persian-oa-ab-mark-all">✓ همه را خواندم</span>',
 				'href'   => $markAllUrl,
-				'meta'   => [ 'class' => 'oa-ab-footer', 'html' => true ],
+				'meta'   => [ 'class' => 'persian-oa-ab-footer', 'html' => true ],
 			] );
 		}
 	}
@@ -111,9 +111,9 @@ class AdminBarNotifications {
 	 */
 	private function buildTitle( int $count ): string {
 		$badge = $count > 0
-			? '<span class="oa-ab-badge">' . min( $count, 99 ) . '</span>'
+			? '<span class="persian-oa-ab-badge">' . min( $count, 99 ) . '</span>'
 			: '';
-		return '<span class="oa-ab-icon" aria-hidden="true">🔔</span>' . $badge . '<span class="oa-ab-label">اعلان‌ها</span>';
+		return '<span class="persian-oa-ab-icon" aria-hidden="true">🔔</span>' . $badge . '<span class="persian-oa-ab-label">اعلان‌ها</span>';
 	}
 
 	/**
@@ -123,7 +123,7 @@ class AdminBarNotifications {
 		$timeAgo = JalaliDate::timeAgo( $n->created_at );
 		$title = esc_html( $n->title );
 		$msg = wp_trim_words( wp_strip_all_tags( $n->message ), 8 );
-		return '<span class="oa-ab-notification-title">' . $title . '</span><span class="oa-ab-notification-meta">' . esc_html( $timeAgo ) . '</span><span class="oa-ab-notification-preview">' . esc_html( $msg ) . '</span>';
+		return '<span class="persian-oa-ab-notification-title">' . $title . '</span><span class="persian-oa-ab-notification-meta">' . esc_html( $timeAgo ) . '</span><span class="persian-oa-ab-notification-preview">' . esc_html( $msg ) . '</span>';
 	}
 
 	/**

@@ -5,9 +5,9 @@
  * phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only dashboard; no form submission.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-use OfficeAutomation\Common\JalaliDate;
-use OfficeAutomation\Common\UIHelper;
-use OfficeAutomation\Infrastructure\Repository\CorrespondenceRepository;
+use PersianOfficeAutomation\Common\JalaliDate;
+use PersianOfficeAutomation\Common\UIHelper;
+use PersianOfficeAutomation\Infrastructure\Repository\CorrespondenceRepository;
 
 $repo = new CorrespondenceRepository();
 $counts = $repo->getDashboardCounts();
@@ -74,25 +74,25 @@ $urlOutgoing = admin_url( 'admin.php?page=persian-oa-outgoing' );
 $urlPending  = admin_url( 'admin.php?page=persian-oa-cartable-pending' );
 ?>
 
-<div class="oa-wrap">
+<div class="persian-oa-wrap">
     <!-- Header with gradient -->
-    <div class="oa-header">
-        <div class="oa-header-content">
+    <div class="persian-oa-header">
+        <div class="persian-oa-header-content">
             <div>
-                <h1 class="oa-title">
-                    <span class="oa-title-icon"><?php echo wp_kses_post( UIHelper::getTitleIcon( '📊' ) ); ?></span>
+                <h1 class="persian-oa-title">
+                    <span class="persian-oa-title-icon"><?php echo wp_kses_post( UIHelper::getTitleIcon( '📊' ) ); ?></span>
                     داشبورد مدیریتی
                 </h1>
-                <p class="oa-subtitle">
+                <p class="persian-oa-subtitle">
                     خوش آمدید، <?php echo esc_html(wp_get_current_user()->display_name); ?> 👋 • 
                     امروز: <?php echo esc_html(JalaliDate::format(current_time('timestamp'), 'full')); ?>
                 </p>
             </div>
             <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                <button class="oa-btn oa-btn-primary" onclick="location.href='?page=persian-oa-incoming'">
+                <button class="persian-oa-btn persian-oa-btn-primary" onclick="location.href='?page=persian-oa-incoming'">
                     ➕ نامه وارده جدید
                 </button>
-                <button class="oa-btn oa-btn-outline" onclick="location.href='?page=persian-oa-outgoing'">
+                <button class="persian-oa-btn persian-oa-btn-outline" onclick="location.href='?page=persian-oa-outgoing'">
                     📤 نامه صادره جدید
                 </button>
             </div>
@@ -100,13 +100,13 @@ $urlPending  = admin_url( 'admin.php?page=persian-oa-cartable-pending' );
     </div>
 
     <!-- Beautiful Stats Grid -->
-    <div class="oa-stats-grid">
+    <div class="persian-oa-stats-grid">
         <!-- Total -->
-        <a href="<?php echo esc_url( $urlTotal ); ?>" class="oa-stat-card" style="--stat-gradient: linear-gradient(135deg, #6366f1, #4f46e5); <?php echo esc_attr( $statCardStyle ); ?>">
-            <div class="oa-stat-icon">📋</div>
-            <div class="oa-stat-label">کل نامه‌ها</div>
-            <div class="oa-stat-value"><?php echo esc_html( number_format( $total ) ); ?></div>
-            <span class="oa-stat-change <?php echo esc_attr( $pctTotal >= 0 ? 'up' : 'down' ); ?>">
+        <a href="<?php echo esc_url( $urlTotal ); ?>" class="persian-oa-stat-card" style="--stat-gradient: linear-gradient(135deg, #6366f1, #4f46e5); <?php echo esc_attr( $statCardStyle ); ?>">
+            <div class="persian-oa-stat-icon">📋</div>
+            <div class="persian-oa-stat-label">کل نامه‌ها</div>
+            <div class="persian-oa-stat-value"><?php echo esc_html( number_format( $total ) ); ?></div>
+            <span class="persian-oa-stat-change <?php echo esc_attr( $pctTotal >= 0 ? 'up' : 'down' ); ?>">
                 <?php
                 if ( $pctTotal > 0 ) {
                     echo '⬆ ' . esc_html( JalaliDate::convertNumbers( (string) $pctTotal ) ) . '٪ نسبت به ماه قبل';
@@ -120,11 +120,11 @@ $urlPending  = admin_url( 'admin.php?page=persian-oa-cartable-pending' );
         </a>
 
         <!-- Incoming -->
-        <a href="<?php echo esc_url( $urlIncoming ); ?>" class="oa-stat-card" style="--stat-gradient: linear-gradient(135deg, #10b981, #059669); <?php echo esc_attr( $statCardStyle ); ?>">
-            <div class="oa-stat-icon">📥</div>
-            <div class="oa-stat-label">نامه‌های وارده</div>
-            <div class="oa-stat-value"><?php echo esc_html( number_format( $incoming ) ); ?></div>
-            <span class="oa-stat-change <?php echo esc_attr( $pctIncoming >= 0 ? 'up' : 'down' ); ?>">
+        <a href="<?php echo esc_url( $urlIncoming ); ?>" class="persian-oa-stat-card" style="--stat-gradient: linear-gradient(135deg, #10b981, #059669); <?php echo esc_attr( $statCardStyle ); ?>">
+            <div class="persian-oa-stat-icon">📥</div>
+            <div class="persian-oa-stat-label">نامه‌های وارده</div>
+            <div class="persian-oa-stat-value"><?php echo esc_html( number_format( $incoming ) ); ?></div>
+            <span class="persian-oa-stat-change <?php echo esc_attr( $pctIncoming >= 0 ? 'up' : 'down' ); ?>">
                 <?php
                 if ( $pctIncoming > 0 ) {
                     echo '⬆ ' . esc_html( JalaliDate::convertNumbers( (string) $pctIncoming ) ) . '٪ افزایش';
@@ -138,11 +138,11 @@ $urlPending  = admin_url( 'admin.php?page=persian-oa-cartable-pending' );
         </a>
 
         <!-- Outgoing -->
-        <a href="<?php echo esc_url( $urlOutgoing ); ?>" class="oa-stat-card" style="--stat-gradient: linear-gradient(135deg, #f59e0b, #d97706); <?php echo esc_attr( $statCardStyle ); ?>">
-            <div class="oa-stat-icon">📤</div>
-            <div class="oa-stat-label">نامه‌های صادره</div>
-            <div class="oa-stat-value"><?php echo esc_html( number_format( $outgoing ) ); ?></div>
-            <span class="oa-stat-change <?php echo esc_attr( $pctOutgoing >= 0 ? 'up' : 'down' ); ?>">
+        <a href="<?php echo esc_url( $urlOutgoing ); ?>" class="persian-oa-stat-card" style="--stat-gradient: linear-gradient(135deg, #f59e0b, #d97706); <?php echo esc_attr( $statCardStyle ); ?>">
+            <div class="persian-oa-stat-icon">📤</div>
+            <div class="persian-oa-stat-label">نامه‌های صادره</div>
+            <div class="persian-oa-stat-value"><?php echo esc_html( number_format( $outgoing ) ); ?></div>
+            <span class="persian-oa-stat-change <?php echo esc_attr( $pctOutgoing >= 0 ? 'up' : 'down' ); ?>">
                 <?php
                 if ( $pctOutgoing > 0 ) {
                     echo '⬆ ' . esc_html( JalaliDate::convertNumbers( (string) $pctOutgoing ) ) . '٪ افزایش';
@@ -156,26 +156,26 @@ $urlPending  = admin_url( 'admin.php?page=persian-oa-cartable-pending' );
         </a>
 
         <!-- Pending -->
-        <a href="<?php echo esc_url( $urlPending ); ?>" class="oa-stat-card" style="--stat-gradient: linear-gradient(135deg, #ef4444, #dc2626); <?php echo esc_attr( $statCardStyle ); ?>">
-            <div class="oa-stat-icon">⏳</div>
-            <div class="oa-stat-label">در انتظار پاسخ</div>
-            <div class="oa-stat-value"><?php echo esc_html( number_format( $pending ) ); ?></div>
-            <span class="oa-stat-change down">
+        <a href="<?php echo esc_url( $urlPending ); ?>" class="persian-oa-stat-card" style="--stat-gradient: linear-gradient(135deg, #ef4444, #dc2626); <?php echo esc_attr( $statCardStyle ); ?>">
+            <div class="persian-oa-stat-icon">⏳</div>
+            <div class="persian-oa-stat-label">در انتظار پاسخ</div>
+            <div class="persian-oa-stat-value"><?php echo esc_html( number_format( $pending ) ); ?></div>
+            <span class="persian-oa-stat-change down">
                 ⚠️ نیاز به اقدام
             </span>
         </a>
     </div>
 
     <!-- Charts & Activity -->
-    <div class="oa-grid-2-1">
+    <div class="persian-oa-grid-2-1">
         <!-- Chart Card -->
-        <div class="oa-card">
-            <div style="padding: 24px; border-bottom: 1px solid var(--oa-gray-200);">
-                <h3 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--oa-gray-900); display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                    <span style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--oa-primary), var(--oa-primary-dark)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px;">📈</span>
+        <div class="persian-oa-card">
+            <div style="padding: 24px; border-bottom: 1px solid var(--persian-oa-gray-200);">
+                <h3 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--persian-oa-gray-900); display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <span style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--persian-oa-primary), var(--persian-oa-primary-dark)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px;">📈</span>
                     نمودار نامه‌های ماهانه
                 </h3>
-                <p style="margin: 8px 0 0 52px; font-size: 13px; color: var(--oa-gray-500);">بر اساس ۶ ماه اخیر (داده واقعی از دیتابیس)</p>
+                <p style="margin: 8px 0 0 52px; font-size: 13px; color: var(--persian-oa-gray-500);">بر اساس ۶ ماه اخیر (داده واقعی از دیتابیس)</p>
             </div>
             <div style="padding: 32px; position: relative; overflow: hidden;">
                 <canvas id="monthlyChart" style="max-height: 300px; width: 100%;"></canvas>
@@ -183,24 +183,24 @@ $urlPending  = admin_url( 'admin.php?page=persian-oa-cartable-pending' );
         </div>
 
         <!-- Quick Actions -->
-        <div class="oa-card">
-            <div style="padding: 24px; border-bottom: 1px solid var(--oa-gray-200);">
-                <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: var(--oa-gray-900); display: flex; align-items: center; gap: 10px;">
+        <div class="persian-oa-card">
+            <div style="padding: 24px; border-bottom: 1px solid var(--persian-oa-gray-200);">
+                <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: var(--persian-oa-gray-900); display: flex; align-items: center; gap: 10px;">
                     <span>⚡</span>
                     اقدامات سریع
                 </h3>
             </div>
             <div style="padding: 24px; display: flex; flex-direction: column; gap: 16px;">
-                <a href="?page=persian-oa-incoming" class="oa-btn oa-btn-primary" style="width: 100%; justify-content: center;">
+                <a href="?page=persian-oa-incoming" class="persian-oa-btn persian-oa-btn-primary" style="width: 100%; justify-content: center;">
                     📥 ثبت نامه وارده
                 </a>
-                <a href="?page=persian-oa-outgoing" class="oa-btn oa-btn-success" style="width: 100%; justify-content: center;">
+                <a href="?page=persian-oa-outgoing" class="persian-oa-btn persian-oa-btn-success" style="width: 100%; justify-content: center;">
                     📤 ثبت نامه صادره
                 </a>
-                <a href="?page=persian-oa-users" class="oa-btn oa-btn-outline" style="width: 100%; justify-content: center;">
+                <a href="?page=persian-oa-users" class="persian-oa-btn persian-oa-btn-outline" style="width: 100%; justify-content: center;">
                     👥 مدیریت کاربران
                 </a>
-                <a href="?page=persian-oa-settings" class="oa-btn oa-btn-outline" style="width: 100%; justify-content: center;">
+                <a href="?page=persian-oa-settings" class="persian-oa-btn persian-oa-btn-outline" style="width: 100%; justify-content: center;">
                     ⚙️ تنظیمات
                 </a>
             </div>
@@ -208,16 +208,16 @@ $urlPending  = admin_url( 'admin.php?page=persian-oa-cartable-pending' );
     </div>
 
     <!-- Recent Letters -->
-    <div class="oa-card">
-        <div style="padding: 24px; border-bottom: 1px solid var(--oa-gray-200);">
-            <h3 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--oa-gray-900); display: flex; align-items: center; gap: 12px;">
-                <span style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--oa-success), #059669); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px;">🔔</span>
+    <div class="persian-oa-card">
+        <div style="padding: 24px; border-bottom: 1px solid var(--persian-oa-gray-200);">
+            <h3 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--persian-oa-gray-900); display: flex; align-items: center; gap: 12px;">
+                <span style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--persian-oa-success), #059669); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px;">🔔</span>
                 آخرین نامه‌ها
             </h3>
         </div>
         <div style="padding: 0;">
-            <div class="oa-table-wrapper">
-                <table class="oa-table">
+            <div class="persian-oa-table-wrapper">
+                <table class="persian-oa-table">
                     <thead>
                         <tr>
                             <th>شماره</th>
@@ -250,10 +250,10 @@ $urlPending  = admin_url( 'admin.php?page=persian-oa-cartable-pending' );
                                 $statusLabel = $statusLabels[$item->status] ?? 'نامشخص';
                                 ?>
                                 <tr>
-                                    <td><strong style="color: var(--oa-primary);">#<?php echo esc_html($item->number); ?></strong></td>
+                                    <td><strong style="color: var(--persian-oa-primary);">#<?php echo esc_html($item->number); ?></strong></td>
                                     <td><strong><?php echo esc_html($item->subject); ?></strong></td>
                                     <td><?php echo esc_html($typeLabel); ?></td>
-                                    <td><span class="oa-badge oa-badge-<?php echo esc_attr($statusClass); ?>"><?php echo esc_html($statusLabel); ?></span></td>
+                                    <td><span class="persian-oa-badge persian-oa-badge-<?php echo esc_attr($statusClass); ?>"><?php echo esc_html($statusLabel); ?></span></td>
                                     <td><?php echo esc_html(JalaliDate::format($item->created_at, 'date')); ?></td>
                                     <td>
                                         <?php
@@ -261,7 +261,7 @@ $urlPending  = admin_url( 'admin.php?page=persian-oa-cartable-pending' );
                                             ? admin_url('admin.php?page=persian-oa-incoming-letters&action=view&id=' . absint($item->id))
                                             : admin_url('admin.php?page=persian-oa-outgoing&action=view&id=' . absint($item->id));
                                         ?>
-                                        <a href="<?php echo esc_url($view_url); ?>" class="oa-btn oa-btn-outline" style="padding: 6px 12px; font-size: 13px;">
+                                        <a href="<?php echo esc_url($view_url); ?>" class="persian-oa-btn persian-oa-btn-outline" style="padding: 6px 12px; font-size: 13px;">
                                             👁️ مشاهده
                                         </a>
                                     </td>
@@ -271,7 +271,7 @@ $urlPending  = admin_url( 'admin.php?page=persian-oa-cartable-pending' );
                         } else {
                             ?>
                             <tr>
-                                <td colspan="6" style="text-align: center; padding: 60px; color: var(--oa-gray-500);">
+                                <td colspan="6" style="text-align: center; padding: 60px; color: var(--persian-oa-gray-500);">
                                     <div style="font-size: 48px; margin-bottom: 16px;">📭</div>
                                     <div style="font-size: 18px; font-weight: 600;">هیچ نامه‌ای ثبت نشده است</div>
                                     <div style="font-size: 14px; margin-top: 8px;">با کلیک روی دکمه‌های بالا، اولین نامه را ثبت کنید</div>
@@ -297,15 +297,15 @@ if ( ! empty( $chartIncoming ) || ! empty( $chartOutgoing ) ) {
     );
     $chartYMax = min( 100, max( 5, $chartYMax + (int) ceil( $chartYMax * 0.2 ) ) );
 }
-?>
-<script>
+
+wp_add_inline_script('persian-oa-admin', "
 document.addEventListener('DOMContentLoaded', function() {
     const ctx = document.getElementById('monthlyChart');
     if (ctx && typeof Chart !== 'undefined') {
-        var chartLabels = <?php echo wp_json_encode( $chartLabels ); ?>;
-        var chartIncoming = <?php echo wp_json_encode( $chartIncoming ); ?>;
-        var chartOutgoing = <?php echo wp_json_encode( $chartOutgoing ); ?>;
-        var chartYMax = <?php echo (int) $chartYMax; ?>;
+        var chartLabels = " . wp_json_encode( $chartLabels ) . ";
+        var chartIncoming = " . wp_json_encode( $chartIncoming ) . ";
+        var chartOutgoing = " . wp_json_encode( $chartOutgoing ) . ";
+        var chartYMax = " . (int) $chartYMax . ";
 
         new Chart(ctx, {
             type: 'line',
@@ -385,4 +385,5 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
-</script>
+");
+?>

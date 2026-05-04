@@ -5,14 +5,14 @@
  * @package OfficeAutomation
  */
 
-namespace OfficeAutomation\Application\Services;
+namespace PersianOfficeAutomation\Application\Services;
 
-use OfficeAutomation\Domain\Entity\Correspondence;
-use OfficeAutomation\Domain\Repository\CorrespondenceRepositoryInterface;
-use OfficeAutomation\Application\DTO\IncomingLetterDTO;
-use OfficeAutomation\Application\DTO\OutgoingLetterDTO;
-use OfficeAutomation\Application\DTO\InternalLetterDTO;
-use OfficeAutomation\Common\JalaliDate;
+use PersianOfficeAutomation\Domain\Entity\Correspondence;
+use PersianOfficeAutomation\Domain\Repository\CorrespondenceRepositoryInterface;
+use PersianOfficeAutomation\Application\DTO\IncomingLetterDTO;
+use PersianOfficeAutomation\Application\DTO\OutgoingLetterDTO;
+use PersianOfficeAutomation\Application\DTO\InternalLetterDTO;
+use PersianOfficeAutomation\Common\JalaliDate;
 
 class CorrespondenceService {
     

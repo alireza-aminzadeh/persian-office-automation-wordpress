@@ -14,10 +14,10 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 require_once plugin_dir_path(__FILE__) . 'includes/Infrastructure/Database/Schema.php';
 
 // Drop all custom tables
-\OfficeAutomation\Infrastructure\Database\Schema::dropTables();
+\PersianOfficeAutomation\Infrastructure\Database\Schema::dropTables();
 
 // Delete options
 delete_option('persian_oa_db_version');
 
 // Delete user meta if any (optional, be careful)
-// delete_metadata('user', 0, 'oa_some_meta_key', '', true);
+// delete_metadata('user', 0, 'persian_oa_some_meta_key', '', true);

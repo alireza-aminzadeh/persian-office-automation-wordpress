@@ -2,15 +2,15 @@
 /**
  * Notification Service
  *
- * @package OfficeAutomation\Application\Services
+ * @package PersianOfficeAutomation\Application\Services
  * @phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery -- Table name from $wpdb->prefix; params prepared.
  * @phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching -- Notifications are real-time; caching not appropriate.
  * @phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table from prefix; all input via prepare().
  */
 
-namespace OfficeAutomation\Application\Services;
+namespace PersianOfficeAutomation\Application\Services;
 
-use OfficeAutomation\Domain\Entity\Notification;
+use PersianOfficeAutomation\Domain\Entity\Notification;
 
 class NotificationService {
     

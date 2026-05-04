@@ -9,7 +9,7 @@
  * @phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter
  */
 
-namespace OfficeAutomation\Infrastructure\Repository;
+namespace PersianOfficeAutomation\Infrastructure\Repository;
 
 class ReportRepository {
     
@@ -26,10 +26,8 @@ class ReportRepository {
      * @return array
      */
     public function getCorrespondenceStats() {
-        $table = $this->wpdb->prefix . 'persian_oa_correspondence';
-        
         $sql = "SELECT type, status, COUNT(*) as count 
-                FROM $table 
+                FROM {$this->wpdb->prefix}persian_oa_correspondence 
                 GROUP BY type, status";
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
         return $this->wpdb->get_results($sql, ARRAY_A);
@@ -41,10 +39,8 @@ class ReportRepository {
      * @return array
      */
     public function getCorrespondenceByPriority() {
-        $table = $this->wpdb->prefix . 'persian_oa_correspondence';
-        
         $sql = "SELECT priority, COUNT(*) as count 
-                FROM $table 
+                FROM {$this->wpdb->prefix}persian_oa_correspondence 
                 GROUP BY priority";
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
         return $this->wpdb->get_results($sql, ARRAY_A);
@@ -56,14 +52,12 @@ class ReportRepository {
      * @return array
      */
     public function getMonthlyStats() {
-        $table = $this->wpdb->prefix . 'persian_oa_correspondence';
-        
         // Last 6 months
         $sql = "SELECT 
                     DATE_FORMAT(created_at, '%Y-%m') as month,
                     type,
                     COUNT(*) as count
-                FROM $table
+                FROM {$this->wpdb->prefix}persian_oa_correspondence
                 WHERE created_at >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
                 GROUP BY month, type
                 ORDER BY month ASC";
@@ -77,10 +71,8 @@ class ReportRepository {
      * @return array
      */
     public function getTaskStats() {
-        $table = $this->wpdb->prefix . 'persian_oa_tasks';
-        
         $sql = "SELECT status, COUNT(*) as count 
-                FROM $table 
+                FROM {$this->wpdb->prefix}persian_oa_tasks 
                 GROUP BY status";
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
         return $this->wpdb->get_results($sql, ARRAY_A);
@@ -93,11 +85,9 @@ class ReportRepository {
      * @return array
      */
     public function getUpcomingMeetings($limit = 5) {
-        $table = $this->wpdb->prefix . 'persian_oa_meetings';
-        
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $sql = $this->wpdb->prepare(
-            "SELECT * FROM $table 
+            "SELECT * FROM {$this->wpdb->prefix}persian_oa_meetings 
              WHERE meeting_date >= NOW() 
              ORDER BY meeting_date ASC 
              LIMIT %d",

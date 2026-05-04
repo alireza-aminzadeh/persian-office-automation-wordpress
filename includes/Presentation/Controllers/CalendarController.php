@@ -5,12 +5,12 @@
  * @package OfficeAutomation
  */
 
-namespace OfficeAutomation\Presentation\Controllers;
+namespace PersianOfficeAutomation\Presentation\Controllers;
 
-use OfficeAutomation\Infrastructure\Repository\MeetingRepository;
-use OfficeAutomation\Infrastructure\Repository\TaskRepository;
-use OfficeAutomation\Infrastructure\Repository\CorrespondenceRepository;
-use OfficeAutomation\Common\JalaliDate;
+use PersianOfficeAutomation\Infrastructure\Repository\MeetingRepository;
+use PersianOfficeAutomation\Infrastructure\Repository\TaskRepository;
+use PersianOfficeAutomation\Infrastructure\Repository\CorrespondenceRepository;
+use PersianOfficeAutomation\Common\JalaliDate;
 
 class CalendarController {
     
@@ -147,6 +147,11 @@ class CalendarController {
         $nextLink = admin_url("admin.php?page=persian-oa-calendar&y=$nextYear&m=$nextMonth");
         $prevLink = admin_url("admin.php?page=persian-oa-calendar&y=$prevYear&m=$prevMonth");
         $todayLink = admin_url("admin.php?page=persian-oa-calendar");
+
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only view mode; whitelist month|agenda.
+        $view_mode_raw = isset( $_GET['view'] ) ? sanitize_text_field( wp_unslash( $_GET['view'] ) ) : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
+        $calendar_view_mode = ( $view_mode_raw === 'agenda' ) ? 'agenda' : 'month';
 
         require_once PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/calendar.php';
     }

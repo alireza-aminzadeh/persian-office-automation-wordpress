@@ -2,15 +2,15 @@
 /**
  * Cartable Controller
  * 
- * @package OfficeAutomation\Presentation\Controllers
+ * @package PersianOfficeAutomation\Presentation\Controllers
  */
 
-namespace OfficeAutomation\Presentation\Controllers;
+namespace PersianOfficeAutomation\Presentation\Controllers;
 
-use OfficeAutomation\Application\Services\CartableService;
-use OfficeAutomation\Application\Services\NotificationService;
-use OfficeAutomation\Application\Services\CorrespondenceService;
-use OfficeAutomation\Infrastructure\Repository\CorrespondenceRepository;
+use PersianOfficeAutomation\Application\Services\CartableService;
+use PersianOfficeAutomation\Application\Services\NotificationService;
+use PersianOfficeAutomation\Application\Services\CorrespondenceService;
+use PersianOfficeAutomation\Infrastructure\Repository\CorrespondenceRepository;
 
 class CartableController {
     
@@ -19,7 +19,15 @@ class CartableController {
      */
     public function renderInbox() {
         $userId = get_current_user_id();
-        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- GET used for filters/pagination; sanitized; capability checked by menu.
+        
+        $has_filter = isset($_GET['priority']) || isset($_GET['status']) || isset($_GET['unread']) || isset($_GET['starred']) || isset($_GET['s']);
+        if ( $has_filter ) {
+            if ( ! isset( $_GET['persian_oa_filter_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['persian_oa_filter_nonce'] ) ), 'persian_oa_filter_inbox' ) ) {
+                wp_die( esc_html__( 'Security check failed.', 'persian-office-automation' ) );
+            }
+        }
+
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Nonce checked above.
         $filters = [
             'priority' => isset( $_GET['priority'] ) ? sanitize_text_field( wp_unslash( $_GET['priority'] ) ) : '',
             'status'   => isset( $_GET['status'] ) ? sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '',
@@ -106,7 +114,15 @@ class CartableController {
      */
     public function renderArchive() {
         $userId = get_current_user_id();
-        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- GET used for filters/pagination; sanitized.
+        
+        $has_filter = isset($_GET['date_from']) || isset($_GET['date_to']) || isset($_GET['category']) || isset($_GET['s']);
+        if ( $has_filter ) {
+            if ( ! isset( $_GET['persian_oa_filter_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['persian_oa_filter_nonce'] ) ), 'persian_oa_filter_archive' ) ) {
+                wp_die( esc_html__( 'Security check failed.', 'persian-office-automation' ) );
+            }
+        }
+
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Nonce checked above.
         $filters = [
             'date_from' => isset( $_GET['date_from'] ) ? sanitize_text_field( wp_unslash( $_GET['date_from'] ) ) : '',
             'date_to'   => isset( $_GET['date_to'] ) ? sanitize_text_field( wp_unslash( $_GET['date_to'] ) ) : '',
@@ -126,7 +142,7 @@ class CartableController {
     public function ajaxToggleStar() {
         check_ajax_referer('persian_oa_cartable_nonce', 'nonce');
         
-        $correspondenceId = intval($_POST['correspondence_id'] ?? 0);
+        $correspondenceId = isset($_POST['correspondence_id']) ? absint(wp_unslash($_POST['correspondence_id'])) : 0;
         $userId = get_current_user_id();
         
         if (!$correspondenceId || !$userId) {
@@ -148,7 +164,7 @@ class CartableController {
     public function ajaxMarkAsRead() {
         check_ajax_referer('persian_oa_cartable_nonce', 'nonce');
         
-        $correspondenceId = intval($_POST['correspondence_id'] ?? 0);
+        $correspondenceId = isset($_POST['correspondence_id']) ? absint(wp_unslash($_POST['correspondence_id'])) : 0;
         $userId = get_current_user_id();
         
         if (!$correspondenceId || !$userId) {
@@ -196,7 +212,7 @@ class CartableController {
     public function ajaxMarkNotificationAsRead() {
         check_ajax_referer('persian_oa_cartable_nonce', 'nonce');
         
-        $notificationId = intval($_POST['notification_id'] ?? 0);
+        $notificationId = isset($_POST['notification_id']) ? absint(wp_unslash($_POST['notification_id'])) : 0;
         $userId = get_current_user_id();
         
         if (!$notificationId || !$userId) {
@@ -238,7 +254,7 @@ class CartableController {
     public function ajaxGetCirculationHistory() {
         check_ajax_referer('persian_oa_cartable_nonce', 'nonce');
         
-        $correspondenceId = intval($_POST['correspondence_id'] ?? 0);
+        $correspondenceId = isset($_POST['correspondence_id']) ? absint(wp_unslash($_POST['correspondence_id'])) : 0;
         
         if (!$correspondenceId) {
             wp_send_json_error(['message' => 'شناسه نامه نامعتبر است']);

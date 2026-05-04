@@ -5,7 +5,7 @@
  * @package OfficeAutomation
  */
 
-namespace OfficeAutomation\Common;
+namespace PersianOfficeAutomation\Common;
 
 class Constants {
     

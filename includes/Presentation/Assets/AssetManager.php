@@ -4,7 +4,7 @@
  * phpcs:ignore PluginCheck.Security.MissingDirectFileAccessProtection -- ABSPATH check follows namespace (PHP requires namespace first).
  * phpcs:ignore PluginCheck.CodeAnalysis.EnqueuedResourceOffloading.OffloadedContent -- All URLs are local (PERSIAN_OA_ASSETS_URL / plugin_dir_url).
  */
-namespace OfficeAutomation\Presentation\Assets;
+namespace PersianOfficeAutomation\Presentation\Assets;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -31,7 +31,7 @@ class AssetManager {
                 src: local("Tahoma"), local("Arial");
                 font-display: swap;
             }
-            body, .oa-wrap, .oa-wrap * {
+            body, .persian-oa-wrap, .persian-oa-wrap * {
                 font-family: "Vazirmatn", "Tahoma", "Iranian Sans", "Arial", sans-serif !important;
             }
         ');
@@ -40,13 +40,13 @@ class AssetManager {
         wp_enqueue_style('persian-oa-admin', PERSIAN_OA_ASSETS_URL . 'css/admin.css', ['vazirmatn'], PERSIAN_OA_VERSION);
         
         // Chart.js (Local)
-        wp_enqueue_script('chartjs', PERSIAN_OA_ASSETS_URL . 'js/vendor/chart.umd.min.js', [], '4.4.0', true);
+        wp_enqueue_script('chartjs', PERSIAN_OA_ASSETS_URL . 'js/vendor/chart.umd.min.js', [], '4.4.7', true);
         
         // Mermaid.js (Local)
         wp_enqueue_script('mermaid', PERSIAN_OA_ASSETS_URL . 'js/vendor/mermaid.min.js', [], '10.6.1', true);
         
         // Alpine.js (Local)
-        wp_enqueue_script('alpinejs', PERSIAN_OA_ASSETS_URL . 'js/vendor/alpine.min.js', [], '3.13.3', true);
+        wp_enqueue_script('alpinejs', PERSIAN_OA_ASSETS_URL . 'js/vendor/alpine.min.js', [], '3.15.9', true);
         
         // Ensure jQuery is loaded
         wp_enqueue_script('jquery');

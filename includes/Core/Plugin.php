@@ -2,15 +2,15 @@
 /**
  * Main Plugin Class - Singleton Pattern
  * 
- * @package OfficeAutomation\Core
+ * @package PersianOfficeAutomation\Core
  */
 
-namespace OfficeAutomation\Core;
+namespace PersianOfficeAutomation\Core;
 
-use OfficeAutomation\Presentation\Admin\AdminMenu;
-use OfficeAutomation\Presentation\Admin\AdminBarNotifications;
-use OfficeAutomation\Presentation\Admin\DashboardWidgets;
-use OfficeAutomation\Presentation\Assets\AssetManager;
+use PersianOfficeAutomation\Presentation\Admin\AdminMenu;
+use PersianOfficeAutomation\Presentation\Admin\AdminBarNotifications;
+use PersianOfficeAutomation\Presentation\Admin\DashboardWidgets;
+use PersianOfficeAutomation\Presentation\Assets\AssetManager;
 
 class Plugin {
     private static $instance = null;
@@ -56,7 +56,7 @@ class Plugin {
         }
         
         // Initialize Shortcode Manager (Frontend)
-        new \OfficeAutomation\Presentation\Frontend\ShortcodeManager();
+        new \PersianOfficeAutomation\Presentation\Frontend\ShortcodeManager();
     }
 
     /**

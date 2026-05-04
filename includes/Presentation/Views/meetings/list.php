@@ -6,10 +6,11 @@
  * @package OfficeAutomation
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-use OfficeAutomation\Common\JalaliDate;
-use OfficeAutomation\Common\UIHelper;
+use PersianOfficeAutomation\Common\JalaliDate;
+use PersianOfficeAutomation\Common\UIHelper;
 
-$listMessage = isset($_GET['message']) ? sanitize_text_field(wp_unslash($_GET['message'])) : '';
+// $list_message set in MeetingController::renderList() after nonce verification.
+$listMessage = isset( $list_message ) ? (string) $list_message : '';
 $pagination = $pagination ?? ['total' => 0, 'total_pages' => 1, 'current_page' => 1, 'per_page' => 15];
 $total = (int) $pagination['total'];
 $totalPages = (int) $pagination['total_pages'];
@@ -25,24 +26,24 @@ $listMessages = [
 ];
 ?>
 
-<div class="oa-wrap">
+<div class="persian-oa-wrap">
     <!-- Header -->
-    <div class="oa-header">
-        <div class="oa-header-content">
+    <div class="persian-oa-header">
+        <div class="persian-oa-header-content">
             <div>
-                <h1 class="oa-title">
-                    <span class="oa-title-icon"><?php echo wp_kses_post( UIHelper::getTitleIcon( '📅' ) ); ?></span>
+                <h1 class="persian-oa-title">
+                    <span class="persian-oa-title-icon"><?php echo wp_kses_post( UIHelper::getTitleIcon( '📅' ) ); ?></span>
                     مدیریت جلسات
                 </h1>
-                <p class="oa-subtitle">
+                <p class="persian-oa-subtitle">
                     <?php
                     if ( $total > 0 ) {
                         printf(
                             /* translators: 1: from, 2: to, 3: total */
-                            esc_html__( 'نمایش %1$d تا %2$d از %3$d جلسه', 'persian-office-automation' ),
-                            $from,
-                            $to,
-                            $total
+                            esc_html__( 'نمایش %1$s تا %2$s از %3$s جلسه', 'persian-office-automation' ),
+                            esc_html( number_format_i18n( $from ) ),
+                            esc_html( number_format_i18n( $to ) ),
+                            esc_html( number_format_i18n( $total ) )
                         );
                     } else {
                         esc_html_e( 'هیچ جلسه‌ای ثبت نشده', 'persian-office-automation' );
@@ -52,14 +53,14 @@ $listMessages = [
                     <?php echo esc_html( JalaliDate::now( 'l، j F Y' ) ); ?>
                 </p>
             </div>
-            <a href="<?php echo esc_url( admin_url( 'admin.php?page=persian-oa-meetings&action=new' ) ); ?>" class="oa-btn oa-btn-primary">
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=persian-oa-meetings&action=new' ) ); ?>" class="persian-oa-btn persian-oa-btn-primary">
                 ➕ ثبت جلسه جدید
             </a>
         </div>
     </div>
 
     <?php if ( $listMessage && isset( $listMessages[ $listMessage ] ) ) : ?>
-        <div class="oa-notice oa-notice-<?php echo esc_attr( $listMessages[ $listMessage ]['type'] ); ?>" style="margin-bottom: 20px; padding: 12px 16px; border-radius: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;">
+        <div class="persian-oa-notice persian-oa-notice-<?php echo esc_attr( $listMessages[ $listMessage ]['type'] ); ?>" style="margin-bottom: 20px; padding: 12px 16px; border-radius: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;">
             <?php echo esc_html( $listMessages[ $listMessage ]['text'] ); ?>
         </div>
     <?php endif; ?>
@@ -87,7 +88,7 @@ $listMessages = [
                     $meetingParticipants = $participantsByMeeting[$meeting->getId()] ?? [];
                     $cardColor = $meeting->getColor() ?: '#3b82f6';
             ?>
-                <div class="oa-card" style="border-right: 4px solid <?php echo esc_attr( $cardColor ); ?>;">
+                <div class="persian-oa-card" style="border-right: 4px solid <?php echo esc_attr( $cardColor ); ?>;">
                     <div style="padding: 24px; display: flex; align-items: flex-start; gap: 24px;">
                         <!-- Date Badge -->
                         <div style="background: #eff6ff; border-radius: 12px; padding: 12px; text-align: center; min-width: 100px;">
@@ -113,22 +114,22 @@ $listMessages = [
                         
                         <div style="flex: 1;">
                             <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
-                                <h3 style="font-size: 20px; font-weight: 700; color: var(--oa-gray-900); margin: 0;">
+                                <h3 style="font-size: 20px; font-weight: 700; color: var(--persian-oa-gray-900); margin: 0;">
                                     <?php echo esc_html( $meeting->getTitle() ); ?>
                                 </h3>
-                                <span class="oa-badge oa-badge-<?php echo esc_attr( $statusColors[ $meeting->getStatus() ] ?? 'secondary' ); ?>">
+                                <span class="persian-oa-badge persian-oa-badge-<?php echo esc_attr( $statusColors[ $meeting->getStatus() ] ?? 'secondary' ); ?>">
                                     <?php echo esc_html( $statusLabels[ $meeting->getStatus() ] ?? $meeting->getStatus() ); ?>
                                 </span>
                             </div>
                             
-                            <div style="display: flex; flex-wrap: wrap; gap: 16px 24px; color: var(--oa-gray-600); font-size: 14px; margin-bottom: 8px;">
+                            <div style="display: flex; flex-wrap: wrap; gap: 16px 24px; color: var(--persian-oa-gray-600); font-size: 14px; margin-bottom: 8px;">
                                 <span>📍 مکان: <strong><?php echo esc_html($meeting->getLocation()); ?></strong></span>
                                 <span>👤 برگزارکننده: <strong>شما</strong></span>
                                 <span title="وضعیت تکرار جلسه">🔄 تکرار: <strong><?php echo esc_html( $recurrenceLabels[ $meeting->getRecurrence() ] ?? $meeting->getRecurrence() ); ?></strong></span>
                             </div>
                             <?php if ( ! empty( $meetingParticipants ) ) : ?>
                                 <div style="margin-bottom: 12px;">
-                                    <span style="font-size: 13px; color: var(--oa-gray-600);">👥 شرکت‌کنندگان:</span>
+                                    <span style="font-size: 13px; color: var(--persian-oa-gray-600);">👥 شرکت‌کنندگان:</span>
                                     <span style="font-size: 14px;">
                                         <?php
                                         $names = array_map( function ( $p ) {
@@ -141,16 +142,16 @@ $listMessages = [
                                 </div>
                             <?php endif; ?>
                             
-                            <p style="color: var(--oa-gray-600); margin: 0; line-height: 1.6;">
+                            <p style="color: var(--persian-oa-gray-600); margin: 0; line-height: 1.6;">
                                 <?php echo esc_html( wp_trim_words( $meeting->getDescription(), 30, '...' ) ); ?>
                             </p>
                         </div>
                         
                         <div style="display: flex; flex-direction: column; gap: 8px; min-width: 120px;">
-                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=persian-oa-meetings&action=edit&id=' . $meeting->getId() ) ); ?>" class="oa-btn oa-btn-outline" style="font-size: 13px; text-align: center;">
+                            <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=persian-oa-meetings&action=edit&id=' . $meeting->getId() ), 'persian_oa_meeting_edit' ) ); ?>" class="persian-oa-btn persian-oa-btn-outline" style="font-size: 13px; text-align: center;">
                                 ✏️ ویرایش
                             </a>
-                            <a href="<?php echo esc_url( admin_url( 'admin-post.php?action=persian_oa_delete_meeting&id=' . $meeting->getId() . '&_wpnonce=' . wp_create_nonce( 'persian_oa_delete_meeting_' . $meeting->getId() ) ) ); ?>" class="oa-btn oa-btn-outline" style="font-size: 13px; text-align: center; color: #b91c1c; border-color: #fecaca;" onclick="return confirm('آیا از حذف این جلسه اطمینان دارید؟');">
+                            <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=persian_oa_delete_meeting&id=' . absint( $meeting->getId() ) ), 'persian_oa_delete_meeting_' . absint( $meeting->getId() ) ) ); ?>" class="persian-oa-btn persian-oa-btn-outline" style="font-size: 13px; text-align: center; color: #b91c1c; border-color: #fecaca;" onclick="return confirm('آیا از حذف این جلسه اطمینان دارید؟');">
                                 🗑️ حذف
                             </a>
                         </div>
@@ -160,42 +161,52 @@ $listMessages = [
         </div>
 
         <?php if ( $totalPages > 1 ) : ?>
-            <div class="oa-pagination" style="margin-top: 24px; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div class="persian-oa-pagination" style="margin-top: 24px; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <?php
                 $baseUrl = admin_url( 'admin.php' );
-                $queryArgs = [ 'page' => 'persian-oa-meetings' ];
+                $queryArgs = [
+					'page'                  => 'persian-oa-meetings',
+					'persian_oa_list_nonce' => wp_create_nonce( 'persian_oa_meetings_list' ),
+				];
                 if ( $listMessage ) {
                     $queryArgs['message'] = $listMessage;
                 }
                 ?>
                 <?php if ( $currentPage > 1 ) : ?>
-                    <a href="<?php echo esc_url( add_query_arg( array_merge( $queryArgs, [ 'paged' => $currentPage - 1 ] ), $baseUrl ) ); ?>" class="oa-btn oa-btn-outline" style="padding: 8px 16px;">
+                    <a href="<?php echo esc_url( add_query_arg( array_merge( $queryArgs, [ 'paged' => $currentPage - 1 ] ), $baseUrl ) ); ?>" class="persian-oa-btn persian-oa-btn-outline" style="padding: 8px 16px;">
                         قبلی
                     </a>
                 <?php endif; ?>
 
-                <span class="oa-pagination-info" style="font-size: 14px; color: var(--oa-gray-600); padding: 0 12px;">
-                    صفحه <?php echo (int) $currentPage; ?> از <?php echo (int) $totalPages; ?>
+                <span class="persian-oa-pagination-info" style="font-size: 14px; color: var(--persian-oa-gray-600); padding: 0 12px;">
+					<?php
+					printf(
+						/* translators: 1: current page number, 2: total pages */
+						esc_html__( 'صفحه %1$s از %2$s', 'persian-office-automation' ),
+						esc_html( number_format_i18n( $currentPage ) ),
+						esc_html( number_format_i18n( $totalPages ) )
+					);
+					?>
                 </span>
 
                 <?php if ( $currentPage < $totalPages ) : ?>
-                    <a href="<?php echo esc_url( add_query_arg( array_merge( $queryArgs, [ 'paged' => $currentPage + 1 ] ), $baseUrl ) ); ?>" class="oa-btn oa-btn-outline" style="padding: 8px 16px;">
+                    <a href="<?php echo esc_url( add_query_arg( array_merge( $queryArgs, [ 'paged' => $currentPage + 1 ] ), $baseUrl ) ); ?>" class="persian-oa-btn persian-oa-btn-outline" style="padding: 8px 16px;">
                         بعدی
                     </a>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
     <?php } else { ?>
-        <div class="oa-card">
+        <div class="persian-oa-card">
             <div style="padding: 80px; text-align: center;">
                 <div style="font-size: 72px; margin-bottom: 24px; animation: float 3s ease-in-out infinite;">📅</div>
-                <h3 style="font-size: 24px; font-weight: 700; color: var(--oa-gray-900); margin-bottom: 12px;">
+                <h3 style="font-size: 24px; font-weight: 700; color: var(--persian-oa-gray-900); margin-bottom: 12px;">
                     هیچ جلسه‌ای یافت نشد
                 </h3>
-                <p style="font-size: 16px; color: var(--oa-gray-600); margin-bottom: 32px;">
+                <p style="font-size: 16px; color: var(--persian-oa-gray-600); margin-bottom: 32px;">
                     لیست جلسات شما خالی است.
                 </p>
-                <a href="?page=persian-oa-meetings&action=new" class="oa-btn oa-btn-primary oa-btn-lg">
+                <a href="?page=persian-oa-meetings&action=new" class="persian-oa-btn persian-oa-btn-primary persian-oa-btn-lg">
                     ➕ ثبت اولین جلسه
                 </a>
             </div>

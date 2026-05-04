@@ -18,13 +18,13 @@
             if ($('#circulationModal').length === 0) {
                 $('body').append(`
                     <div id="circulationModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:100000; align-items:center; justify-content:center;">
-                        <div class="oa-card" style="width:90%; max-width:800px; max-height:90vh; overflow-y:auto; position:relative; margin: 20px auto;">
+                        <div class="persian-oa-card" style="width:90%; max-width:800px; max-height:90vh; overflow-y:auto; position:relative; margin: 20px auto;">
                             <div style="padding:20px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
                                 <h3 style="margin:0;">📊 نمودار گردش نامه</h3>
                                 <button onclick="closeModal('circulationModal')" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
                             </div>
                             <div id="circulationContent" style="padding:20px; text-align:center;">
-                                <div class="oa-loading">در حال بارگذاری...</div>
+                                <div class="persian-oa-loading">در حال بارگذاری...</div>
                             </div>
                         </div>
                     </div>
@@ -90,7 +90,7 @@
                 });
             }, observerOptions);
 
-            document.querySelectorAll('.oa-card, .oa-stat-card').forEach(function(card) {
+            document.querySelectorAll('.persian-oa-card, .persian-oa-stat-card').forEach(function(card) {
                 card.style.opacity = '0';
                 card.style.transform = 'translateY(30px)';
                 card.style.transition = 'all 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
@@ -466,38 +466,38 @@
     }
 
     // --- Settings Page Logic ---
-    if ($('#oa-icon-preview').length) {
+    if ($('#persian-oa-icon-preview').length) {
         window.handleIconPreview = function(input) {
             if (input.files && input.files[0]) {
                 var reader = new FileReader();
                 reader.onload = function(e) {
-                    var preview = document.getElementById('oa_icon_preview');
-                    preview.innerHTML = '<div style="position: relative; display: inline-block;"><img src="' + e.target.result + '" alt="پیش‌نمایش آیکون" style="width: 56px; height: 56px; object-fit: contain; border-radius: var(--oa-radius-lg); border: 2px solid var(--oa-gray-200); padding: 4px; background: white;"><button type="button" onclick="removeIcon()" style="position: absolute; top: -8px; right: -8px; background: var(--oa-danger); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-size: 14px; line-height: 1;">×</button></div>';
-                    document.getElementById('oa_title_icon_remove').value = '0';
+                    var preview = document.getElementById('persian_oa_icon_preview');
+                    preview.innerHTML = '<div style="position: relative; display: inline-block;"><img src="' + e.target.result + '" alt="پیش‌نمایش آیکون" style="width: 56px; height: 56px; object-fit: contain; border-radius: var(--persian-oa-radius-lg); border: 2px solid var(--persian-oa-gray-200); padding: 4px; background: white;"><button type="button" onclick="removeIcon()" style="position: absolute; top: -8px; right: -8px; background: var(--persian-oa-danger); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-size: 14px; line-height: 1;">×</button></div>';
+                    document.getElementById('persian_oa_title_icon_remove').value = '0';
                 };
                 reader.readAsDataURL(input.files[0]);
             }
         };
 
         window.removeIcon = function() {
-            document.getElementById('oa_icon_preview').innerHTML = '';
-            document.getElementById('oa_title_icon').value = '';
-            document.getElementById('oa_title_icon_remove').value = '1';
+            document.getElementById('persian_oa_icon_preview').innerHTML = '';
+            document.getElementById('persian_oa_title_icon').value = '';
+            document.getElementById('persian_oa_title_icon_remove').value = '1';
         };
     }
 
-    if ($('#oa-categories-container').length) {
+    if ($('#persian-oa-categories-container').length) {
         window.addCategory = function() {
-            const container = document.getElementById('oa-categories-container');
+            const container = document.getElementById('persian-oa-categories-container');
             const index = container.children.length + 1000;
             
             const div = document.createElement('div');
-            div.className = 'oa-category-row';
+            div.className = 'persian-oa-category-row';
             div.style.cssText = 'display: flex; gap: 12px; align-items: center;';
             div.innerHTML = `
                 <input type="hidden" name="categories[${index}][key]" value="">
-                <input type="text" name="categories[${index}][label]" class="oa-input" placeholder="عنوان دسته‌بندی جدید" required>
-                <button type="button" class="oa-btn oa-btn-danger oa-btn-sm" onclick="this.parentElement.remove()" style="background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;">
+                <input type="text" name="categories[${index}][label]" class="persian-oa-input" placeholder="عنوان دسته‌بندی جدید" required>
+                <button type="button" class="persian-oa-btn persian-oa-btn-danger persian-oa-btn-sm" onclick="this.parentElement.remove()" style="background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;">
                     حذف
                 </button>
             `;
@@ -556,11 +556,11 @@
                 <div class="step-content">
                     <div>
                         <label style="font-size: 12px; display: block; margin-bottom: 4px;">عنوان مرحله</label>
-                        <input type="text" class="oa-input step-title" placeholder="عنوان مرحله" value="${data ? data.title : 'مرحله ' + stepIndex}">
+                        <input type="text" class="persian-oa-input step-title" placeholder="عنوان مرحله" value="${data ? data.title : 'مرحله ' + stepIndex}">
                     </div>
                     <div>
                         <label style="font-size: 12px; display: block; margin-bottom: 4px;">نوع تاییدکننده</label>
-                        <select class="oa-select step-type" onchange="toggleStepValueInput(this)">
+                        <select class="persian-oa-select step-type" onchange="toggleStepValueInput(this)">
                             <option value="role" ${data && data.type === 'role' ? 'selected' : ''}>نقش کاربری (Role)</option>
                             <option value="user" ${data && data.type === 'user' ? 'selected' : ''}>کاربر خاص</option>
                             <option value="manager" ${data && data.type === 'manager' ? 'selected' : ''}>مدیر مستقیم</option>
@@ -589,11 +589,11 @@
                     const selected = value === slug ? 'selected' : '';
                     options += `<option value="${slug}" ${selected}>${role.name}</option>`;
                 }
-                container.innerHTML = `<select class="oa-select step-value">${options}</select>`;
+                container.innerHTML = `<select class="persian-oa-select step-value">${options}</select>`;
             } else if (type === 'user') {
-                container.innerHTML = `<input type="number" class="oa-input step-value" placeholder="ID کاربر" value="${value}">`;
+                container.innerHTML = `<input type="number" class="persian-oa-input step-value" placeholder="ID کاربر" value="${value}">`;
             } else {
-                container.innerHTML = `<input type="text" class="oa-input step-value" disabled value="خودکار" style="background: #eee;">`;
+                container.innerHTML = `<input type="text" class="persian-oa-input step-value" disabled value="خودکار" style="background: #eee;">`;
             }
         };
 
@@ -683,8 +683,8 @@
             
             currentWorkflows.forEach(wf => {
                 const status = wf.is_active ? 
-                    '<span class="oa-badge oa-badge-success">فعال</span>' : 
-                    '<span class="oa-badge oa-badge-danger">غیرفعال</span>';
+                    '<span class="persian-oa-badge persian-oa-badge-success">فعال</span>' : 
+                    '<span class="persian-oa-badge persian-oa-badge-danger">غیرفعال</span>';
                 
                 // Note: Using a template string with onclick passing object can be tricky with quotes.
                 // Best to store data in a map or use data attributes.
@@ -718,7 +718,7 @@
         };
 
         window.prepareWorkflowData = function() {
-            document.getElementById('oa_workflow_definitions_input').value = JSON.stringify(currentWorkflows);
+            document.getElementById('persian_oa_workflow_definitions_input').value = JSON.stringify(currentWorkflows);
         };
         
         // Close modal when clicking outside

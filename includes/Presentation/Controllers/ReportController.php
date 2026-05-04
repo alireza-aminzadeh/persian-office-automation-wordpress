@@ -1,6 +1,6 @@
 <?php
 
-namespace OfficeAutomation\Presentation\Controllers;
+namespace PersianOfficeAutomation\Presentation\Controllers;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @package OfficeAutomation
  */
 
-use OfficeAutomation\Application\Services\ReportService;
+use PersianOfficeAutomation\Application\Services\ReportService;
 
 class ReportController {
     

@@ -12,19 +12,19 @@ jQuery(document).ready(function($) {
         // If not on task view/edit, just run general handlers if elements exist
         
         // Recurring Checkbox
-        $('#oa-recurring-check').change(function() {
+        $('#persian-oa-recurring-check').change(function() {
             if($(this).is(':checked')) {
-                $('#oa-recurring-pattern').slideDown();
+                $('#persian-oa-recurring-pattern').slideDown();
             } else {
-                $('#oa-recurring-pattern').slideUp();
+                $('#persian-oa-recurring-pattern').slideUp();
             }
         });
 
         // Search
-        $('#oa-task-search-list').on('keyup', function() {
+        $('#persian-oa-task-search-list').on('keyup', function() {
             var value = $(this).val().toLowerCase();
-            $('.oa-task-item').filter(function() {
-                var text = $(this).find('.oa-task-title').text().toLowerCase();
+            $('.persian-oa-task-item').filter(function() {
+                var text = $(this).find('.persian-oa-task-title').text().toLowerCase();
                 $(this).toggle(text.indexOf(value) > -1);
             });
         });
@@ -75,15 +75,15 @@ jQuery(document).ready(function($) {
     }
 
     // Recurring Checkbox Logic
-    $('#oa-recurring-check').change(function() {
+    $('#persian-oa-recurring-check').change(function() {
         if($(this).is(':checked')) {
-            $('#oa-recurring-pattern').slideDown();
+            $('#persian-oa-recurring-pattern').slideDown();
         } else {
-            $('#oa-recurring-pattern').slideUp();
+            $('#persian-oa-recurring-pattern').slideUp();
         }
     });
 
-    const STORAGE_KEY = `oa_timer_start_${taskId}`;
+    const STORAGE_KEY = `persian_oa_timer_start_${taskId}`;
     let timerInterval;
 
     // Initialize
@@ -121,8 +121,8 @@ jQuery(document).ready(function($) {
         localStorage.removeItem(STORAGE_KEY);
         
         showPlayButton();
-        $('#oa-timer-display').text("00:00:00");
-        $('.oa-timer-widget').css('border-color', 'var(--oa-gray-200)');
+        $('#persian-oa-timer-display').text("00:00:00");
+        $('.persian-oa-timer-widget').css('border-color', 'var(--persian-oa-gray-200)');
 
         // Calculate duration in seconds
         const endTime = Date.now();
@@ -148,35 +148,35 @@ jQuery(document).ready(function($) {
             const date = new Date(0);
             date.setSeconds(diff);
             const timeString = date.toISOString().substr(11, 8);
-            $('#oa-timer-display').text(timeString);
+            $('#persian-oa-timer-display').text(timeString);
         }
     }
 
     function showStopButton() {
-        $('#oa-btn-start-timer').hide();
-        $('#oa-btn-stop-timer').show();
-        $('.oa-timer-widget').css('border-color', 'var(--oa-success)');
+        $('#persian-oa-btn-start-timer').hide();
+        $('#persian-oa-btn-stop-timer').show();
+        $('.persian-oa-timer-widget').css('border-color', 'var(--persian-oa-success)');
     }
 
     function showPlayButton() {
-        $('#oa-btn-stop-timer').hide();
-        $('#oa-btn-start-timer').show();
+        $('#persian-oa-btn-stop-timer').hide();
+        $('#persian-oa-btn-start-timer').show();
     }
 
     // --- UI Event Handlers ---
 
     // 1. Timer Buttons
-    $('#oa-btn-start-timer').click(function() {
+    $('#persian-oa-btn-start-timer').click(function() {
         startTimer();
     });
 
-    $('#oa-btn-stop-timer').click(function() {
+    $('#persian-oa-btn-stop-timer').click(function() {
         const durationSeconds = stopTimer();
         openManualTimeModal(durationSeconds);
     });
 
     // 2. Status Buttons (Linked to Timer)
-    $('.oa-status-btn').click(function(e) {
+    $('.persian-oa-status-btn').click(function(e) {
         e.preventDefault();
         const newStatus = $(this).data('status');
         
@@ -201,7 +201,7 @@ jQuery(document).ready(function($) {
     });
 
     // 3. Status Select
-    $('#oa-status-select').change(function() {
+    $('#persian-oa-status-select').change(function() {
         const newStatus = $(this).val();
         if(!confirm('آیا از تغییر وضعیت اطمینان دارید؟')) {
             location.reload();
@@ -214,7 +214,7 @@ jQuery(document).ready(function($) {
 
     function updateStatus(status) {
         $.post(ajaxUrl, {
-            action: 'oa_task_update_status',
+            action: 'persian_oa_task_update_status',
             task_id: taskId,
             status: status,
             nonce: nonce
@@ -234,9 +234,9 @@ jQuery(document).ready(function($) {
         const endStr = toLocalISOString(now).slice(0, 16);
         const startStr = toLocalISOString(new Date(now.getTime() - durationSeconds * 1000)).slice(0, 16);
         
-        $('#oa-time-start').val(startStr);
-        $('#oa-time-end').val(endStr);
-        $('#oa-manual-time-modal').fadeIn();
+        $('#persian-oa-time-start').val(startStr);
+        $('#persian-oa-time-end').val(endStr);
+        $('#persian-oa-manual-time-modal').fadeIn();
     }
 
     // --- Helper: Date Formatting ---
@@ -249,34 +249,34 @@ jQuery(document).ready(function($) {
     // --- Other Modules (Checklist, Comments, Description, etc.) ---
     
     // Tabs
-    $('.oa-tab-btn').click(function(e) {
+    $('.persian-oa-tab-btn').click(function(e) {
         e.preventDefault();
-        $('.oa-tab-btn').removeClass('active');
+        $('.persian-oa-tab-btn').removeClass('active');
         $(this).addClass('active');
-        $('.oa-tab-content').removeClass('active');
+        $('.persian-oa-tab-content').removeClass('active');
         $('#tab-' + $(this).data('tab')).addClass('active');
     });
 
     // Description Editing
-    $('#oa-edit-desc-btn').click(function() {
-        $('#oa-desc-content').hide();
-        $('#oa-desc-edit-container').fadeIn();
+    $('#persian-oa-edit-desc-btn').click(function() {
+        $('#persian-oa-desc-content').hide();
+        $('#persian-oa-desc-edit-container').fadeIn();
         $(this).hide();
     });
 
-    $('#oa-cancel-desc-btn').click(function() {
-        $('#oa-desc-edit-container').hide();
-        $('#oa-desc-content').fadeIn();
-        $('#oa-edit-desc-btn').show();
+    $('#persian-oa-cancel-desc-btn').click(function() {
+        $('#persian-oa-desc-edit-container').hide();
+        $('#persian-oa-desc-content').fadeIn();
+        $('#persian-oa-edit-desc-btn').show();
     });
 
-    $('#oa-save-desc-btn').click(function() {
-        const newDesc = $('#oa-desc-edit-area').val();
+    $('#persian-oa-save-desc-btn').click(function() {
+        const newDesc = $('#persian-oa-desc-edit-area').val();
         const $btn = $(this);
         $btn.prop('disabled', true).text('در حال ذخیره...');
 
         $.post(ajaxUrl, {
-            action: 'oa_task_update_description',
+            action: 'persian_oa_task_update_description',
             task_id: taskId,
             description: newDesc,
             nonce: nonce
@@ -290,12 +290,12 @@ jQuery(document).ready(function($) {
     });
 
     // Delete Task
-    $('.oa-delete-btn').click(function(e) {
+    $('.persian-oa-delete-btn').click(function(e) {
         e.preventDefault();
         if(!confirm('هشدار: حذف غیرقابل بازگشت است.')) return;
         
         $.post(ajaxUrl, {
-            action: 'oa_task_delete',
+            action: 'persian_oa_task_delete',
             task_id: taskId,
             nonce: nonce
         }, function(res) {
@@ -305,54 +305,54 @@ jQuery(document).ready(function($) {
     });
 
     // Checklist Logic
-    $(document).on('change', '.oa-checklist-cb', function() {
+    $(document).on('change', '.persian-oa-checklist-cb', function() {
         const isChecked = $(this).is(':checked');
-        $(this).siblings('.oa-text').toggleClass('completed', isChecked);
+        $(this).siblings('.persian-oa-text').toggleClass('completed', isChecked);
         updateChecklistProgress();
         saveChecklist();
     });
 
-    $('#oa-add-check-btn').click(addChecklistItem);
-    $('#oa-new-checklist-text').keypress(function(e) {
+    $('#persian-oa-add-check-btn').click(addChecklistItem);
+    $('#persian-oa-new-checklist-text').keypress(function(e) {
         if(e.which === 13) addChecklistItem();
     });
 
     function addChecklistItem() {
-        const text = $('#oa-new-checklist-text').val().trim();
+        const text = $('#persian-oa-new-checklist-text').val().trim();
         if(!text) return;
         
         const html = `
-            <li class="oa-checklist-row">
-                <label class="oa-checkbox-container">
-                    <input type="checkbox" class="oa-checklist-cb">
-                    <span class="oa-checkmark"></span>
-                    <span class="oa-text">${$('<div>').text(text).html()}</span>
+            <li class="persian-oa-checklist-row">
+                <label class="persian-oa-checkbox-container">
+                    <input type="checkbox" class="persian-oa-checklist-cb">
+                    <span class="persian-oa-checkmark"></span>
+                    <span class="persian-oa-text">${$('<div>').text(text).html()}</span>
                 </label>
             </li>`;
             
-        $('#oa-checklist-items').append(html);
-        $('#oa-new-checklist-text').val('');
+        $('#persian-oa-checklist-items').append(html);
+        $('#persian-oa-new-checklist-text').val('');
         updateChecklistProgress();
         saveChecklist();
     }
     
     function updateChecklistProgress() {
-        const total = $('.oa-checklist-cb').length;
-        const checked = $('.oa-checklist-cb:checked').length;
-        $('.oa-badge-counter').text(`${checked} / ${total}`);
+        const total = $('.persian-oa-checklist-cb').length;
+        const checked = $('.persian-oa-checklist-cb:checked').length;
+        $('.persian-oa-badge-counter').text(`${checked} / ${total}`);
     }
 
     function saveChecklist() {
         const items = [];
-        $('#oa-checklist-items li').each(function() {
+        $('#persian-oa-checklist-items li').each(function() {
             items.push({
-                text: $(this).find('.oa-text').text().trim(),
+                text: $(this).find('.persian-oa-text').text().trim(),
                 checked: $(this).find('input').is(':checked')
             });
         });
 
         $.post(ajaxUrl, {
-            action: 'oa_task_update_checklist',
+            action: 'persian_oa_task_update_checklist',
             task_id: taskId,
             checklist: JSON.stringify(items),
             nonce: nonce
@@ -360,15 +360,15 @@ jQuery(document).ready(function($) {
     }
 
     // Manual Time Log Submit
-    $('#oa-submit-time-manual').click(function() {
-        const start = $('#oa-time-start').val();
-        const end = $('#oa-time-end').val();
-        const desc = $('#oa-time-desc').val();
+    $('#persian-oa-submit-time-manual').click(function() {
+        const start = $('#persian-oa-time-start').val();
+        const end = $('#persian-oa-time-end').val();
+        const desc = $('#persian-oa-time-desc').val();
         
         if(!start || !end) return alert('زمان را وارد کنید');
         
         $.post(ajaxUrl, {
-            action: 'oa_task_add_time_log',
+            action: 'persian_oa_task_add_time_log',
             task_id: taskId,
             start_time: start,
             end_time: end,
@@ -381,21 +381,21 @@ jQuery(document).ready(function($) {
     });
     
     // Simple client-side search for list view
-    $('#oa-task-search-list').on('keyup', function() {
+    $('#persian-oa-task-search-list').on('keyup', function() {
         var value = $(this).val().toLowerCase();
-        $('.oa-task-item').filter(function() {
-            var text = $(this).find('.oa-task-title').text().toLowerCase();
+        $('.persian-oa-task-item').filter(function() {
+            var text = $(this).find('.persian-oa-task-title').text().toLowerCase();
             $(this).toggle(text.indexOf(value) > -1);
         });
     });
     
     // Close Modal
     $('.close-modal').click(function() {
-        $(this).closest('.oa-modal-overlay').fadeOut();
+        $(this).closest('.persian-oa-modal-overlay').fadeOut();
     });
 
     // Comments & Uploads
-    $('#oa-upload-trigger').click(function(e) {
+    $('#persian-oa-upload-trigger').click(function(e) {
         e.preventDefault();
         if (typeof wp === 'undefined' || !wp.media) return alert('آپلودر یافت نشد');
 
@@ -406,16 +406,16 @@ jQuery(document).ready(function($) {
         });
         mediaUploader.on('select', function() {
             var attachment = mediaUploader.state().get('selection').first().toJSON();
-            $('#oa-comment-attachment-url').val(attachment.url);
-            $('#oa-attachment-name').text(attachment.filename);
+            $('#persian-oa-comment-attachment-url').val(attachment.url);
+            $('#persian-oa-attachment-name').text(attachment.filename);
         });
         mediaUploader.open();
     });
 
-    $('#oa-submit-comment').click(function(e) {
+    $('#persian-oa-submit-comment').click(function(e) {
         e.preventDefault();
-        const text = $('#oa-new-comment').val();
-        const att = $('#oa-comment-attachment-url').val();
+        const text = $('#persian-oa-new-comment').val();
+        const att = $('#persian-oa-comment-attachment-url').val();
         
         if(!text && !att) return;
         
@@ -423,7 +423,7 @@ jQuery(document).ready(function($) {
         $btn.prop('disabled', true).text('در حال ارسال...');
         
         $.post(ajaxUrl, {
-            action: 'oa_task_add_comment',
+            action: 'persian_oa_task_add_comment',
             task_id: taskId,
             comment: text,
             attachment: att,

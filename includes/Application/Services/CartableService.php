@@ -3,7 +3,7 @@
  * Cartable Service - Inbox Management
  * Table names used in queries are from $wpdb->prefix (safe, not user input).
  *
- * @package OfficeAutomation\Application\Services
+ * @package PersianOfficeAutomation\Application\Services
  * @phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
  * @phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
  * @phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery
@@ -11,7 +11,7 @@
  * @phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter
  */
 
-namespace OfficeAutomation\Application\Services;
+namespace PersianOfficeAutomation\Application\Services;
 
 class CartableService {
     
