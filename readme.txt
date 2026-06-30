@@ -1,5 +1,5 @@
 === Persian Office Automation SaaS ===
-Contributors: alireza-aminzadeh
+Contributors: syeedalireza
 Tags: automation, office, correspondence, dabirkhane, letter-management
 Requires at least: 6.0
 Tested up to: 6.9
@@ -8,7 +8,7 @@ Stable tag: 3.0.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-سیستم جامع دبیرخانه، مکاتبات سازمانی و اتوماسیون اداری برای وردپرس با تقویم شمسی، کارتابل نامه، وظایف و گزارش؛ مناسب شرکت‌ها و فروشگاه‌های کوچک تا متوسط.
+اتوماسیون اداری برای وردپرس: دبیرخانه، نامه، کارتابل، وظایف و تقویم جلالی.
 
 == Description ==
 
