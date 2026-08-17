@@ -67,10 +67,13 @@ if ( ! function_exists( 'persian_oa_get_user_name' ) ) {
         $letterDate = $letter->getCreatedAt();
     }
     
-    // Logo for letterhead
-    $logo_id = get_option('persian_oa_title_icon_attachment_id');
-    $logo_url = $logo_id ? wp_get_attachment_image_url($logo_id, 'full') : '';
-    $org_name = get_bloginfo('name');
+    // Data for letterhead partial
+    $lh_letter      = $letter;
+    $lh_attachments = $attachments ?? [];
+    $lh_letter_date = JalaliDate::format( $letterDate, 'date' );
+    $lh_letter_type = 'incoming';
+    $lh_paper_id    = 'persian-oa-paper-content';
+    $lh_toggle_btn_id = 'persian-oa-letterhead-toggle';
 ?>
 
 <div class="persian-oa-wrap">
@@ -91,7 +94,7 @@ if ( ! function_exists( 'persian_oa_get_user_name' ) ) {
                 </p>
             </div>
             <div style="display: flex; gap: 12px;">
-                <button class="persian-oa-btn persian-oa-btn-outline" id="persian-oa-letterhead-toggle" onclick="toggleLetterheadMode()">
+                <button class="persian-oa-btn persian-oa-btn-outline" id="persian-oa-letterhead-toggle" onclick="toggleLetterheadMode('persian-oa-paper-content','persian-oa-letterhead-toggle')">
                     📝 سربرگ
                 </button>
                 <a href="javascript:history.back()" class="persian-oa-btn persian-oa-btn-outline">
@@ -112,32 +115,7 @@ if ( ! function_exists( 'persian_oa_get_user_name' ) ) {
     <div class="persian-oa-view-container">
         <!-- Letter Content (Paper Style) -->
         <div class="persian-oa-paper" id="persian-oa-paper-content">
-            <!-- Letterhead Header (Hidden by default) -->
-            <div class="persian-oa-letterhead-header" style="display: none;">
-                <div class="persian-oa-lh-right">
-                    <?php if ($logo_url): ?>
-                        <img src="<?php echo esc_url($logo_url); ?>" alt="Logo" class="persian-oa-lh-logo">
-                    <?php endif; ?>
-                    <div class="persian-oa-lh-org-name"><?php echo esc_html($org_name); ?></div>
-                </div>
-                <div class="persian-oa-lh-center">
-                    <div class="persian-oa-lh-basmala">بسمه تعالی</div>
-                </div>
-                    <div class="persian-oa-lh-left">
-                    <div class="persian-oa-lh-meta-row">
-                        <span>شماره:</span>
-                        <span><?php echo esc_html( JalaliDate::convertNumbers( $letter->getNumber() ) ); ?></span>
-                    </div>
-                    <div class="persian-oa-lh-meta-row">
-                        <span>تاریخ:</span>
-                        <span><?php echo esc_html( JalaliDate::format( $letterDate, 'date' ) ); ?></span>
-                    </div>
-                    <div class="persian-oa-lh-meta-row">
-                        <span>پیوست:</span>
-                        <span><?php echo esc_html( ! empty( $attachments ) ? 'دارد' : 'ندارد' ); ?></span>
-                    </div>
-                </div>
-            </div>
+            <?php require PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/partials/letterhead-header.php'; ?>
 
             <!-- Paper Header -->
             <div class="persian-oa-paper-header">
@@ -198,12 +176,7 @@ if ( ! function_exists( 'persian_oa_get_user_name' ) ) {
                 </div>
             </div>
 
-            <!-- Letterhead Footer (Hidden by default) -->
-            <div class="persian-oa-letterhead-footer" style="display: none;">
-                <div class="persian-oa-lh-footer-content">
-                    <?php echo esc_html(get_bloginfo('description')); ?>
-                </div>
-            </div>
+            <!-- Letterhead Footer rendered by partials/letterhead-header.php above -->
 
             <!-- Attachments Section -->
             <?php if (!empty($attachments)): ?>
@@ -358,25 +331,6 @@ function closeReferralModal() {
 window.onclick = function(event) {
     if (event.target == document.getElementById('referral-modal')) {
         closeReferralModal();
-    }
-}
-function toggleLetterheadMode() {
-    const paper = document.getElementById('persian-oa-paper-content');
-    const btn = document.getElementById('persian-oa-letterhead-toggle');
-    const header = document.querySelector('.persian-oa-letterhead-header');
-    
-    paper.classList.toggle('persian-oa-letterhead-mode');
-    
-    if (paper.classList.contains('persian-oa-letterhead-mode')) {
-        btn.innerHTML = '📝 حالت عادی';
-        btn.classList.add('persian-oa-btn-primary');
-        btn.classList.remove('persian-oa-btn-outline');
-        header.style.display = 'flex';
-    } else {
-        btn.innerHTML = '📝 سربرگ';
-        btn.classList.remove('persian-oa-btn-primary');
-        btn.classList.add('persian-oa-btn-outline');
-        header.style.display = 'none';
     }
 }
 ");

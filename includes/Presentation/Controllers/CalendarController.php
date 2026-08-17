@@ -10,6 +10,7 @@ namespace PersianOfficeAutomation\Presentation\Controllers;
 use PersianOfficeAutomation\Infrastructure\Repository\MeetingRepository;
 use PersianOfficeAutomation\Infrastructure\Repository\TaskRepository;
 use PersianOfficeAutomation\Infrastructure\Repository\CorrespondenceRepository;
+use PersianOfficeAutomation\Infrastructure\Repository\DailyNoteRepository;
 use PersianOfficeAutomation\Common\JalaliDate;
 
 class CalendarController {
@@ -17,11 +18,13 @@ class CalendarController {
     private $meetingRepo;
     private $taskRepo;
     private $letterRepo;
+    private $dailyNoteRepo;
     
     public function __construct() {
         $this->meetingRepo = new MeetingRepository();
         $this->taskRepo = new TaskRepository();
         $this->letterRepo = new CorrespondenceRepository();
+        $this->dailyNoteRepo = new DailyNoteRepository();
     }
     
     /**
@@ -65,6 +68,7 @@ class CalendarController {
         $meetings = $this->meetingRepo->findBetween($current_user_id, $dbStart, $dbEnd);
         $tasks = $this->taskRepo->findBetween($current_user_id, $dbStart, $dbEnd);
         $letters = $this->letterRepo->findDeadlinesBetween($dbStart, $dbEnd);
+        $dailyNotes = $this->dailyNoteRepo->findBetween($current_user_id, $dbStart, $dbEnd);
         
         // Merge events
         $events = [];
@@ -126,6 +130,23 @@ class CalendarController {
                         'url' => admin_url('admin.php?page=persian-oa-incoming-letters&action=view&id=' . $letter->getId())
                     ];
                 }
+            }
+        }
+
+        foreach ($dailyNotes as $dailyNote) {
+            $jDate = JalaliDate::toEnglishNumbers( JalaliDate::toJalali( $dailyNote->getNoteDate(), 'Y/m/d' ) );
+            list( $jy, $jm, $jd ) = explode( '/', $jDate );
+            if ( (int) $jm === $month && (int) $jy === $year ) {
+                $dayIndex = (int) $jd;
+                $noteTitle = $dailyNote->getTitle() ? $dailyNote->getTitle() : wp_trim_words( wp_strip_all_tags( $dailyNote->getContent() ), 6, '...' );
+                $events[ $dayIndex ][] = [
+                    'id'    => $dailyNote->getId(),
+                    'title' => 'یادداشت: ' . $noteTitle,
+                    'time'  => JalaliDate::format( $dailyNote->getUpdatedAt(), 'H:i' ),
+                    'type'  => 'daily_note',
+                    'color' => '#8b5cf6',
+                    'url'   => admin_url( 'admin.php?page=persian-oa-daily-notes&y=' . $year . '&m=' . $month . '&d=' . $dayIndex ),
+                ];
             }
         }
         

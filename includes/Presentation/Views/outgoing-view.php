@@ -7,6 +7,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 use PersianOfficeAutomation\Common\JalaliDate;
 use PersianOfficeAutomation\Common\UIHelper;
+use PersianOfficeAutomation\Infrastructure\Repository\LetterheadRepository;
 
 if (!isset($letter) || !$letter) {
     wp_die('نامه مورد نظر یافت نشد.');
@@ -40,6 +41,14 @@ if ($letter->getPrimaryRecipient()) {
 
 $priorities = ['low' => 'عادی', 'normal' => 'عادی', 'medium' => 'متوسط', 'high' => 'فوری', 'urgent' => 'بسیار فوری'];
 $priorityLabel = $priorities[$letter->getPriority()] ?? 'عادی';
+
+// Data for letterhead partial
+$lh_letter        = $letter;
+$lh_attachments   = $attachments ?? [];
+$lh_letter_date   = JalaliDate::format( $letterDate, 'date' );
+$lh_letter_type   = 'outgoing';
+$lh_paper_id      = 'persian-oa-outgoing-paper';
+$lh_toggle_btn_id = 'persian-oa-outgoing-lh-toggle';
 ?>
 
 <div class="persian-oa-wrap">
@@ -65,6 +74,10 @@ $priorityLabel = $priorities[$letter->getPriority()] ?? 'عادی';
                     ✏️ ویرایش
                 </a>
                 <?php } ?>
+                <button class="persian-oa-btn persian-oa-btn-outline" id="persian-oa-outgoing-lh-toggle"
+                        onclick="toggleLetterheadMode('persian-oa-outgoing-paper','persian-oa-outgoing-lh-toggle')">
+                    📝 سربرگ
+                </button>
                 <a href="<?php echo esc_url(admin_url('admin.php?page=persian-oa-outgoing')); ?>" class="persian-oa-btn persian-oa-btn-outline">
                     ← بازگشت
                 </a>
@@ -76,7 +89,8 @@ $priorityLabel = $priorities[$letter->getPriority()] ?? 'عادی';
     </div>
 
     <div class="persian-oa-view-container">
-        <div class="persian-oa-card">
+        <div class="persian-oa-card" id="persian-oa-outgoing-paper" style="position: relative;">
+            <?php require PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/partials/letterhead-header.php'; ?>
             <div style="padding: 32px;">
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 2px solid var(--persian-oa-gray-200);">
                     <div>
@@ -144,6 +158,17 @@ $priorityLabel = $priorities[$letter->getPriority()] ?? 'عادی';
                 </div>
                 <?php } ?>
             </div>
+            <!-- Letterhead Footer rendered by partials/letterhead-header.php above -->
         </div>
     </div>
 </div>
+<?php
+wp_add_inline_style( 'persian-oa-admin', '
+#persian-oa-outgoing-paper.persian-oa-letterhead-mode { padding-top: 20px; }
+#persian-oa-outgoing-paper .persian-oa-letterhead-header { flex-wrap: wrap; gap: 8px; }
+@media print {
+    #persian-oa-outgoing-paper .persian-oa-letterhead-header { display: flex !important; }
+    #persian-oa-outgoing-paper .persian-oa-letterhead-footer { display: block !important; }
+}
+' );
+?>

@@ -19,6 +19,9 @@ use PersianOfficeAutomation\Presentation\Controllers\ReportController;
 use PersianOfficeAutomation\Presentation\Controllers\OrgChartController;
 use PersianOfficeAutomation\Presentation\Controllers\CartableController;
 use PersianOfficeAutomation\Presentation\Controllers\SettingsController;
+use PersianOfficeAutomation\Presentation\Controllers\LetterheadController;
+use PersianOfficeAutomation\Presentation\Controllers\DailyNoteController;
+use PersianOfficeAutomation\Common\BusinessProcessHelper;
 
 class AdminMenu {
     
@@ -32,6 +35,8 @@ class AdminMenu {
     private $orgChartController;
     private $cartableController;
     private $settingsController;
+    private $letterheadController;
+    private $dailyNoteController;
     
     public function __construct() {
         $this->incomingController = new IncomingLetterController();
@@ -43,7 +48,9 @@ class AdminMenu {
         $this->reportController = new ReportController();
         $this->orgChartController = new OrgChartController();
         $this->cartableController = new CartableController();
-        $this->settingsController = new SettingsController();
+        $this->settingsController    = new SettingsController();
+        $this->letterheadController = new LetterheadController();
+        $this->dailyNoteController  = new DailyNoteController();
         
         add_action('admin_menu', [$this, 'registerMenus']);
         add_action('admin_post_persian_oa_save_incoming_letter', [$this->incomingController, 'handleSubmit']);
@@ -58,8 +65,13 @@ class AdminMenu {
         add_action('admin_post_persian_oa_save_general_settings', [$this->settingsController, 'handleGeneralSettings']);
         add_action('admin_post_persian_oa_save_upload_settings', [$this->settingsController, 'handleUploadSettings']);
         add_action('admin_post_persian_oa_save_workflow_settings', [$this->settingsController, 'handleWorkflowSettings']);
+        add_action('admin_post_persian_oa_save_business_process_settings', [$this->settingsController, 'handleBusinessProcessSettings']);
         add_action('admin_post_persian_oa_save_category_settings', [$this->settingsController, 'handleCategorySettings']);
         add_action('admin_post_persian_oa_create_internal_letter', [$this->internalController, 'handleCreate']);
+        add_action('admin_post_persian_oa_save_letterhead', [$this->letterheadController, 'handleSave']);
+        add_action('admin_post_persian_oa_delete_letterhead', [$this->letterheadController, 'handleDelete']);
+        add_action('admin_post_persian_oa_save_daily_note', [$this->dailyNoteController, 'handleSave']);
+        add_action('admin_post_persian_oa_delete_daily_note', [$this->dailyNoteController, 'handleDelete']);
         
         // AJAX actions for cartable
         add_action('wp_ajax_persian_oa_toggle_star', [$this->cartableController, 'ajaxToggleStar']);
@@ -104,9 +116,14 @@ class AdminMenu {
         add_submenu_page('office-automation', 'مدیریت وظایف', '☑️ وظایف', 'read', 'persian-oa-tasks', [$this, 'renderTasks']);
         add_submenu_page('office-automation', 'مدیریت جلسات', '📅 جلسات', 'read', 'persian-oa-meetings', [$this, 'renderMeetings']);
         add_submenu_page('office-automation', 'مکاتبات داخلی', '📝 داخلی', 'read', 'persian-oa-internal', [$this->internalController, 'renderList']);
+        add_submenu_page('office-automation', 'یادداشت‌های روزانه فردی', '📓 یادداشت روزانه', 'read', 'persian-oa-daily-notes', [$this->dailyNoteController, 'render']);
         add_submenu_page('office-automation', 'تقویم', '📅 تقویم', 'read', 'persian-oa-calendar', [$this->calendarController, 'render']);
         add_submenu_page('office-automation', 'گزارشات', '📈 گزارشات', 'manage_options', 'persian-oa-reports', [$this->reportController, 'render']);
-        // add_submenu_page('office-automation', 'چارت سازمانی', '🌳 چارت', 'manage_options', 'persian-oa-org-chart', [$this->orgChartController, 'render']);
+
+        if ( BusinessProcessHelper::isEnabled() ) {
+            add_submenu_page( 'office-automation', 'مدیریت فرآیندهای کسب و کار', '🔄 فرآیندهای کسب و کار', 'manage_options', 'persian-oa-business-process', [ $this, 'renderBusinessProcessHub' ] );
+            add_submenu_page( 'office-automation', 'چارت سازمانی', '🌳 چارت سازمانی', 'manage_options', 'persian-oa-org-chart', [ $this->orgChartController, 'render' ] );
+        }
 
         // Secondary Cartable Items
         add_submenu_page('office-automation', 'ارسالی‌های من', '📤 ارسالی‌های من', 'read', 'persian-oa-cartable-sent', [$this, 'renderCartableSent']);
@@ -114,6 +131,7 @@ class AdminMenu {
         add_submenu_page('office-automation', 'ستاره‌دار', '⭐ ستاره‌دار', 'read', 'persian-oa-cartable-starred', [$this, 'renderCartableStarred']);
         add_submenu_page('office-automation', 'آرشیو', '🗄️ آرشیو', 'read', 'persian-oa-cartable-archive', [$this, 'renderCartableArchive']);
         
+        add_submenu_page('office-automation', 'سربرگ نامه‌ها', '🖋️ سربرگ‌ها', 'manage_options', 'persian-oa-letterheads', [$this->letterheadController, 'render']);
         add_submenu_page('office-automation', 'مدیریت کاربران', '👥 کاربران', 'manage_options', 'persian-oa-users', [$this, 'renderUsers']);
         add_submenu_page('office-automation', 'تنظیمات', '⚙️ تنظیمات', 'manage_options', 'persian-oa-settings', [$this, 'renderSettings']);
     }
@@ -195,6 +213,13 @@ class AdminMenu {
     
     public function renderSettings() {
         $this->settingsController->renderSettings();
+    }
+
+    public function renderBusinessProcessHub() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( 'شما مجوز دسترسی به این بخش را ندارید.' );
+        }
+        require_once PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/business-process-hub.php';
     }
     
     // Cartable Views

@@ -2,13 +2,13 @@
 Contributors: syeedalireza
 Tags: automation, office, correspondence, dabirkhane, letter-management
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 3.0.14
+Stable tag: 3.0.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-اتوماسیون اداری برای وردپرس: دبیرخانه، نامه، کارتابل، وظایف و تقویم جلالی.
+اتوماسیون اداری برای وردپرس: دبیرخانه، نامه، کارتابل، سربرگ، یادداشت روزانه و تقویم جلالی.
 
 == Description ==
 
@@ -31,10 +31,13 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * **مکاتبات داخلی:** تبادل یادداشت و مکاتبهٔ داخلی بین کاربران و واحدها بدون درهم‌ریختگی با نامه‌های رسمی.
 * **مدیریت وظایف (Tasks):** ایجاد وظیفه، تخصیص به کاربر، وضعیت در نمای فهرست یا کانبان، چک‌لیست، ثبت زمان و نظرات برای هماهنگی تیمی.
 * **جلسات:** ثبت جلسه با تاریخ، مکان، شرکت‌کنندگان و یادداشت؛ هم‌راستا با تقویم و رویدادهای اداری.
-* **تقویم شمسی (جلالی):** نمایی یکپارچه از نامه‌ها و جلسات روی تقویم فارسی.
+* **سربرگ سازمانی:** تعریف قالب سربرگ با لوگو، نام سازمان، بسمه‌تعالی و پاورقی؛ اعمال روی نامه وارده، صادره یا مکاتبه داخلی هنگام مشاهده و چاپ.
+* **یادداشت روزانه فردی:** ثبت یادداشت شخصی روی تقویم شمسی، با حال‌وهوا، برچسب، پین و نمایش در تقویم کاری.
+* **فرآیندهای کسب‌وکار (اختیاری):** فعال‌سازی ماژول گردش کار و چارت سازمانی از تنظیمات، بدون شلوغ کردن منو برای سازمان‌هایی که به آن نیاز ندارند.
+* **تقویم شمسی (جلالی):** نمایی یکپارچه از نامه‌ها، جلسات، وظایف و یادداشت‌های روزانه روی تقویم فارسی.
 * **گزارش‌ها:** گزارش‌های آماری برای مدیران جهت نظارت بر حجم مکاتبات و وضعیت کارها (با محدودیت نقش مناسب).
 * **نقش‌ها و دسترسی دقیق:** قابلیت‌های سفارشی مانند ایجاد/مشاهدهٔ نامه (`persian_oa_create_letter`، `persian_oa_view_letter` و …) برای تفکیک دسترسی کارکنان.
-* **تنظیمات واحد:** تنظیمات عمومی، آپلود، گردش کار و دسته‌بندی‌ها برای هماهنگی با رویهٔ سازمان شما.
+* **تنظیمات واحد:** تنظیمات عمومی، آپلود، شماره‌گذاری، دسته‌بندی‌ها و فرآیندهای کسب‌وکار برای هماهنگی با رویهٔ سازمان شما.
 * **اعلان‌ها:** نمایش در نوار مدیریت برای اطلاع‌رسانی سریع (بر اساس امکانات نسخهٔ فعلی).
 * **آمادهٔ چندزبانگی:** بستهٔ ترجمه و Text Domain استاندارد برای توسعهٔ آینده.
 
@@ -61,10 +64,13 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * **Internal correspondence:** Exchange internal notes between users/teams alongside formal mail.
 * **Task management:** Assign work, track status (list/kanban), checklists, time notes and comments.
 * **Meetings:** Schedule meetings with attendees, location and notes, aligned with calendar-style visibility.
-* **Jalali calendar:** Surface letter- and meeting-related events on a Persian calendar.
+* **Letterheads:** Build organizational letterhead templates (logo, organization name, basmala, footer) and apply them to incoming, outgoing or internal letters when viewing or printing.
+* **Daily notes:** Personal Jalali journal with mood, tags, pinning and calendar visibility.
+* **Optional business processes:** Enable workflow and org-chart modules from settings only when the organization needs them.
+* **Jalali calendar:** Surface letters, meetings, tasks and daily notes on a Persian calendar.
 * **Reports (admin):** Statistics for oversight (appropriate capability gating).
 * **Fine-grained capabilities:** Custom caps such as `persian_oa_create_letter` and `persian_oa_view_letter` for least-privilege setups.
-* **Settings:** General, uploads, workflow and categories to match your organization’s policy.
+* **Settings:** General, uploads, numbering, categories and optional business-process options to match your organization’s policy.
 * **Admin bar notifications** where applicable in the current release.
 * **Translation-ready:** Text domain and languages folder for i18n.
 
@@ -74,8 +80,9 @@ The codebase follows a **clean, layered architecture** (domain, application, inf
 
 1. Upload the `persian-office-automation` folder to `/wp-content/plugins/`, or install the ZIP via **Plugins → Add New → Upload Plugin**.
 2. Activate **Persian Office Automation SaaS** from the **Plugins** screen.
-3. Open **اتوماسیون اداری** in the admin menu and complete **تنظیمات** (general, upload, workflow, categories) as needed.
-4. On first activation, required database structures and default roles/capabilities are created. Ensure users receive appropriate capabilities (administrators have broad access by default).
+3. Open **اتوماسیون اداری** in the admin menu and complete **تنظیمات** (عمومی، آپلود، شماره‌گذاری، دسته‌بندی‌ها و در صورت نیاز فرآیندهای کسب‌وکار) as needed.
+4. On first activation or update, required database structures and default roles/capabilities are created. Ensure users receive appropriate capabilities (administrators have broad access by default).
+5. To print letters on official paper, add a letterhead under **سربرگ‌ها**. Daily notes are personal to each user and appear on the Jalali calendar.
 
 == Frequently Asked Questions ==
 
@@ -85,7 +92,19 @@ The codebase follows a **clean, layered architecture** (domain, application, inf
 
 = آیا تقویم شمسی در تمام بخش‌ها پشتیبانی می‌شود؟ =
 
-هدف افزونه **همسوکردن تاریخ جلالی** در فرم‌ها، لیست‌ها و تقویم است؛ جزئیات هر صفحه ممکن است با به‌روزرسانی‌ها تکمیل شود.
+هدف افزونه **همسوکردن تاریخ جلالی** در فرم‌ها، لیست‌ها، یادداشت روزانه و تقویم است؛ جزئیات هر صفحه ممکن است با به‌روزرسانی‌ها تکمیل شود.
+
+= سربرگ نامه چیست و روی کدام نامه‌ها اعمال می‌شود؟ =
+
+از منوی **سربرگ‌ها** می‌توانید قالب سازمانی (لوگو، نام، بسمه‌تعالی و پاورقی) بسازید و آن را برای همه نامه‌ها، یا فقط وارده / صادره / داخلی تنظیم کنید. هنگام مشاهده نامه می‌توانید سربرگ را برای چاپ فعال کنید.
+
+= یادداشت روزانه برای همه کاربران قابل مشاهده است؟ =
+
+خیر. یادداشت‌های روزانه شخصی هستند و فقط برای همان کاربر ذخیره و در تقویم خودش نمایش داده می‌شوند.
+
+= چطور مدیریت فرآیندهای کسب‌وکار را فعال کنم؟ =
+
+از **تنظیمات → فرآیندهای کسب و کار** گزینه فعال‌سازی را روشن کنید. تا وقتی این گزینه خاموش باشد، منوی فرآیند و چارت سازمانی نمایش داده نمی‌شود.
 
 = Is multilingual content supported in the UI? =
 
@@ -101,6 +120,14 @@ The plugin is **translation-ready** (text domain: `persian-office-automation`). 
 2. **ثبت نامه / Letter registration:** رابط کاربری برای ثبت نامه وارده یا صادره با فیلدهای استاندارد دبیرخانه / Standard mailroom fields for incoming or outgoing letters.
 
 == Changelog ==
+
+= 3.0.17 =
+* Added organizational letterhead templates (logo, organization name, basmala, footer) for incoming, outgoing and internal letters.
+* Applied letterheads on letter view and print screens, with a per-letter toggle.
+* Added personal daily notes with Jalali calendar, mood, tags, pinning and search.
+* Showed daily notes alongside letters, meetings and tasks on the working calendar.
+* Added an optional business-process module (workflow settings and org-chart entry) behind a settings toggle.
+* Created database tables for letterheads and daily notes, with uninstall cleanup.
 
 = 3.0.14 =
 *   Version bump.
@@ -151,5 +178,5 @@ The plugin is **translation-ready** (text domain: `persian-office-automation`). 
 
 == Upgrade Notice ==
 
-= 3.0.14 =
-Maintenance release. Ensure you back up before updating on production sites.
+= 3.0.17 =
+Adds letterheads, personal daily notes and an optional business-process module. Back up the site before updating on production.

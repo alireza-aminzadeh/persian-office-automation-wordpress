@@ -7,6 +7,8 @@
 
 namespace PersianOfficeAutomation\Presentation\Controllers;
 
+use PersianOfficeAutomation\Common\BusinessProcessHelper;
+
 class SettingsController {
 
     /**
@@ -175,6 +177,10 @@ class SettingsController {
             wp_die('شما مجوز تغییر تنظیمات ندارید.');
         }
 
+        if ( ! BusinessProcessHelper::isEnabled() ) {
+            wp_die( 'مدیریت فرآیندهای کسب و کار غیرفعال است. ابتدا آن را از تنظیمات فرآیندهای کسب و کار فعال کنید.' );
+        }
+
         // Save General Workflow Settings
         $general_settings = [
             'allow_self_approval' => isset($_POST['persian_oa_wf_allow_self_approval']) ? 1 : 0,
@@ -267,6 +273,28 @@ class SettingsController {
     }
 
     /**
+     * Handle business process module settings submission.
+     */
+    public function handleBusinessProcessSettings() {
+        if ( ! isset( $_POST['persian_oa_business_process_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['persian_oa_business_process_nonce'] ) ), 'persian_oa_business_process_settings' ) ) {
+            wp_die( 'امنیت فرم تایید نشد.' );
+        }
+
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( 'شما مجوز تغییر تنظیمات ندارید.' );
+        }
+
+        update_option(
+            BusinessProcessHelper::OPTION_KEY,
+            [
+                'enabled' => isset( $_POST['persian_oa_bp_enabled'] ) ? 1 : 0,
+            ]
+        );
+
+        $this->redirect_settings_success( 'business-process' );
+    }
+
+    /**
      * Render settings page
      */
     public function renderSettings() {
@@ -278,10 +306,13 @@ class SettingsController {
                $this->verify_settings_screen_get();
 
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only screen routing; verify_settings_screen_get() requires nonce when ?message= is set.
-        $allowed_tabs = [ 'general', 'upload', 'numbering', 'categories', 'workflow', 'advanced' ];
+        $allowed_tabs = [ 'general', 'upload', 'numbering', 'categories', 'business-process', 'workflow', 'advanced' ];
         $active_tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'general';
         if ( ! in_array( $active_tab, $allowed_tabs, true ) ) {
             $active_tab = 'general';
+        }
+        if ( $active_tab === 'workflow' && ! BusinessProcessHelper::isEnabled() ) {
+            $active_tab = 'business-process';
         }
         $settings_message = isset( $_GET['message'] ) ? sanitize_text_field( wp_unslash( $_GET['message'] ) ) : '';
         // phpcs:enable WordPress.Security.NonceVerification.Recommended

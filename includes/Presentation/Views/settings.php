@@ -5,9 +5,12 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 use PersianOfficeAutomation\Common\UIHelper;
+use PersianOfficeAutomation\Common\BusinessProcessHelper;
 
 // $active_tab, $settings_message set by SettingsController::renderSettings().
-$allowed_tabs = [ 'general', 'upload', 'numbering', 'categories', 'workflow', 'advanced' ];
+$allowed_tabs = [ 'general', 'upload', 'numbering', 'categories', 'business-process', 'workflow', 'advanced' ];
+$bp_settings = BusinessProcessHelper::getSettings();
+$bp_enabled = BusinessProcessHelper::isEnabled();
 if ( ! isset( $active_tab ) || ! in_array( $active_tab, $allowed_tabs, true ) ) {
     $active_tab = 'general';
 }
@@ -55,9 +58,14 @@ if ( ! isset( $settings_message ) ) {
                 <a href="?page=persian-oa-settings&tab=categories" class="<?php echo esc_attr( $active_tab == 'categories' ? 'persian-oa-btn persian-oa-btn-primary' : 'persian-oa-btn persian-oa-btn-outline' ); ?>" style="padding: 12px 24px;">
                     📂 دسته‌بندی‌ها
                 </a>
+                <a href="?page=persian-oa-settings&tab=business-process" class="<?php echo esc_attr( $active_tab == 'business-process' ? 'persian-oa-btn persian-oa-btn-primary' : 'persian-oa-btn persian-oa-btn-outline' ); ?>" style="padding: 12px 24px;">
+                    🏢 فرآیندهای کسب و کار
+                </a>
+                <?php if ( $bp_enabled ) : ?>
                 <a href="?page=persian-oa-settings&tab=workflow" class="<?php echo esc_attr( $active_tab == 'workflow' ? 'persian-oa-btn persian-oa-btn-primary' : 'persian-oa-btn persian-oa-btn-outline' ); ?>" style="padding: 12px 24px;">
                     🔄 گردش کار
                 </a>
+                <?php endif; ?>
                 <a href="?page=persian-oa-settings&tab=advanced" class="<?php echo esc_attr( $active_tab == 'advanced' ? 'persian-oa-btn persian-oa-btn-primary' : 'persian-oa-btn persian-oa-btn-outline' ); ?>" style="padding: 12px 24px;">
                     ⚡ پیشرفته
                 </a>
@@ -311,7 +319,40 @@ if ( ! isset( $settings_message ) ) {
 
 // Script moved to assets/js/admin.js
 
-            <?php } elseif ($active_tab == 'workflow') { 
+            <?php } elseif ( $active_tab == 'business-process' ) { ?>
+                <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 24px; color: var(--persian-oa-gray-900);">
+                    🏢 تنظیمات فرآیندهای کسب و کار
+                </h2>
+
+                <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+                    <input type="hidden" name="action" value="persian_oa_save_business_process_settings">
+                    <?php wp_nonce_field( 'persian_oa_business_process_settings', 'persian_oa_business_process_nonce' ); ?>
+
+                    <div class="persian-oa-card persian-oa-mb-4" style="max-width: 720px;">
+                        <div style="padding: 20px; border-bottom: 1px solid var(--persian-oa-gray-200);">
+                            <h3 style="margin: 0; font-size: 16px; font-weight: 600;">فعال‌سازی ماژول</h3>
+                        </div>
+                        <div style="padding: 24px;">
+                            <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                                <input type="checkbox" name="persian_oa_bp_enabled" value="1" <?php checked( $bp_settings['enabled'], 1 ); ?> style="width: 20px; height: 20px; margin-top: 2px;">
+                                <span>
+                                    <span style="display: block; font-size: 15px; font-weight: 600; color: var(--persian-oa-gray-800); margin-bottom: 6px;">
+                                        فعال‌سازی مدیریت فرآیندهای کسب و کار
+                                    </span>
+                                    <span style="display: block; font-size: 14px; color: var(--persian-oa-gray-600); line-height: 1.7;">
+                                        با فعال کردن این گزینه، بخش‌های «مدیریت فرآیندهای کسب و کار» در منوی پلاگین و تنظیمات گردش کار نمایش داده شده و قابل استفاده می‌شوند.
+                                    </span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="persian-oa-btn persian-oa-btn-primary persian-oa-btn-lg">
+                        💾 ذخیره تنظیمات
+                    </button>
+                </form>
+
+            <?php } elseif ($active_tab == 'workflow' && $bp_enabled) { 
 $workflows = get_option('persian_oa_workflow_definitions', []);
 $general_settings = get_option('persian_oa_workflow_general_settings', ['allow_self_approval' => 0, 'holiday_counting' => 'stop']);
                 global $wp_roles;

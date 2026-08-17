@@ -736,8 +736,91 @@
 
 })(jQuery);
 
-// Add CSS animations
-const style = document.createElement('style');
+// ===== Letterhead / سربرگ Functions =====
+
+/**
+ * Toggle letterhead mode for a paper element.
+ * paperId     - id of the paper container div
+ * toggleBtnId - id of the toggle button
+ */
+window.toggleLetterheadMode = function( paperId, toggleBtnId ) {
+    paperId     = paperId     || 'persian-oa-paper-content';
+    toggleBtnId = toggleBtnId || 'persian-oa-letterhead-toggle';
+
+    var paper  = document.getElementById( paperId );
+    var btn    = document.getElementById( toggleBtnId );
+    var header = document.getElementById( paperId + '-lh-header' );
+    var footer = document.getElementById( paperId + '-lh-footer' );
+
+    if ( ! paper ) { return; }
+
+    paper.classList.toggle( 'persian-oa-letterhead-mode' );
+
+    if ( paper.classList.contains( 'persian-oa-letterhead-mode' ) ) {
+        if ( btn ) {
+            btn.innerHTML = '📝 حالت عادی';
+            btn.classList.add( 'persian-oa-btn-primary' );
+            btn.classList.remove( 'persian-oa-btn-outline' );
+        }
+        if ( header ) { header.style.display = 'flex'; }
+        if ( footer ) { footer.style.display = 'block'; }
+    } else {
+        if ( btn ) {
+            btn.innerHTML = '📝 سربرگ';
+            btn.classList.remove( 'persian-oa-btn-primary' );
+            btn.classList.add( 'persian-oa-btn-outline' );
+        }
+        if ( header ) { header.style.display = 'none'; }
+        if ( footer ) { footer.style.display = 'none'; }
+    }
+};
+
+/**
+ * Switch to a different letterhead template (by ID) inside a given paper.
+ */
+window.switchLetterhead = function( lhId, paperId ) {
+    if ( typeof persianOaLetterheads === 'undefined' ) { return; }
+    var lh = persianOaLetterheads[ lhId ];
+    if ( ! lh ) { return; }
+
+    paperId = paperId || 'persian-oa-paper-content';
+    var header = document.getElementById( paperId + '-lh-header' );
+    var footer = document.getElementById( paperId + '-lh-footer' );
+    if ( ! header ) { return; }
+
+    // Update logo
+    var logoImg = header.querySelector( '.persian-oa-lh-logo' );
+    if ( lh.show_logo && lh.logo_url ) {
+        if ( logoImg ) {
+            logoImg.src = lh.logo_url;
+            logoImg.style.display = '';
+        }
+    } else if ( logoImg ) {
+        logoImg.style.display = 'none';
+    }
+
+    // Update text fields
+    var orgNameEl = header.querySelector( '.persian-oa-lh-org-name' );
+    if ( orgNameEl ) { orgNameEl.textContent = lh.org_name; }
+    var orgSubEl  = header.querySelector( '.persian-oa-lh-org-subtitle' );
+    if ( orgSubEl ) { orgSubEl.textContent = lh.org_sub; orgSubEl.style.display = lh.org_sub ? '' : 'none'; }
+    var basmalaEl = header.querySelector( '.persian-oa-lh-basmala' );
+    if ( basmalaEl ) { basmalaEl.textContent = lh.basmala; basmalaEl.closest( '.persian-oa-lh-center' ).style.display = lh.show_basmala ? '' : 'none'; }
+
+    // Update colors
+    var divider = header.querySelector( '.persian-oa-lh-divider' );
+    if ( divider ) { divider.style.borderColor = lh.color; }
+    if ( footer )  { footer.style.borderTopColor = lh.color; }
+
+    // Update footer
+    if ( footer ) {
+        var footerTxt = footer.querySelector( '.persian-oa-lh-footer-content' );
+        if ( footerTxt ) { footerTxt.textContent = lh.footer_text; }
+        footer.style.display = ( lh.show_footer && document.getElementById( paperId ).classList.contains( 'persian-oa-letterhead-mode' ) ) ? 'block' : 'none';
+    }
+};
+
+// ===== Add CSS animations
 style.textContent = `
     @keyframes slideInRight {
         from {

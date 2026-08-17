@@ -419,6 +419,54 @@ class Schema {
         
         dbDelta($sql_user_settings);
         
+        // Letterhead Templates Table
+        $table_letterheads = $wpdb->prefix . 'persian_oa_letterheads';
+        $sql_letterheads = "CREATE TABLE $table_letterheads (
+    id bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+    name varchar(255) NOT NULL,
+    is_default tinyint(1) DEFAULT 0,
+    logo_attachment_id bigint(20) UNSIGNED DEFAULT NULL,
+    org_name varchar(255) DEFAULT NULL,
+    org_subtitle varchar(255) DEFAULT NULL,
+    basmala varchar(100) DEFAULT 'بسمه تعالی',
+    footer_text text DEFAULT NULL,
+    header_color varchar(20) DEFAULT '#000000',
+    show_logo tinyint(1) DEFAULT 1,
+    show_basmala tinyint(1) DEFAULT 1,
+    show_footer tinyint(1) DEFAULT 1,
+    apply_to varchar(50) DEFAULT 'all',
+    created_by bigint(20) UNSIGNED NOT NULL,
+    created_at datetime DEFAULT CURRENT_TIMESTAMP,
+    updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY is_default (is_default),
+    KEY apply_to (apply_to)
+) $charset_collate;";
+
+        dbDelta($sql_letterheads);
+
+        // Daily Notes Table (personal journal)
+        $table_daily_notes = $wpdb->prefix . 'persian_oa_daily_notes';
+        $sql_daily_notes = "CREATE TABLE $table_daily_notes (
+    id bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id bigint(20) UNSIGNED NOT NULL,
+    note_date date NOT NULL,
+    title varchar(500) DEFAULT NULL,
+    content longtext NOT NULL,
+    mood varchar(20) DEFAULT 'neutral',
+    color varchar(20) DEFAULT '#8b5cf6',
+    is_pinned tinyint(1) DEFAULT 0,
+    tags varchar(500) DEFAULT NULL,
+    created_at datetime DEFAULT CURRENT_TIMESTAMP,
+    updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY user_id (user_id),
+    KEY note_date (note_date),
+    KEY user_date (user_id, note_date)
+) $charset_collate;";
+
+        dbDelta($sql_daily_notes);
+
         // Update version option
         update_option('persian_oa_db_version', PERSIAN_OA_VERSION);
     }
@@ -444,7 +492,9 @@ $tables = [
     $wpdb->prefix . 'persian_oa_notifications',
     $wpdb->prefix . 'persian_oa_starred',
     $wpdb->prefix . 'persian_oa_read_receipts',
-    $wpdb->prefix . 'persian_oa_user_settings'
+    $wpdb->prefix . 'persian_oa_user_settings',
+    $wpdb->prefix . 'persian_oa_letterheads',
+    $wpdb->prefix . 'persian_oa_daily_notes'
 ];
         
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Uninstall: drop tables from whitelist.

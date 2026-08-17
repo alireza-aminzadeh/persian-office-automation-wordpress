@@ -7,6 +7,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 use PersianOfficeAutomation\Common\JalaliDate;
 use PersianOfficeAutomation\Common\UIHelper;
+use PersianOfficeAutomation\Infrastructure\Repository\LetterheadRepository;
 
 if ( ! $letter ) {
     echo '<div class="persian-oa-wrap"><div class="persian-oa-alert persian-oa-alert-error">' . esc_html( 'نامه یافت نشد.' ) . '</div></div>';
@@ -47,6 +48,14 @@ if (!isset($attachments)) {
 $status_labels = ['draft' => 'پیش‌نویس', 'sent' => 'ارسال شده', 'pending' => 'در انتظار'];
 $status_class = $letter->getStatus() === 'draft' ? 'warning' : 'success';
 $status_label = $status_labels[$letter->getStatus()] ?? 'نامشخص';
+
+// Data for letterhead partial
+$lh_letter        = $letter;
+$lh_attachments   = $attachments ?? [];
+$lh_letter_date   = JalaliDate::format( $letter->getCreatedAt(), 'date' );
+$lh_letter_type   = 'internal';
+$lh_paper_id      = 'persian-oa-internal-paper';
+$lh_toggle_btn_id = 'persian-oa-internal-lh-toggle';
 ?>
 
 <div class="persian-oa-wrap persian-oa-internal-view">
@@ -69,6 +78,10 @@ $status_label = $status_labels[$letter->getStatus()] ?? 'نامشخص';
                 </p>
             </div>
             <div class="persian-oa-header-actions">
+                <button class="persian-oa-btn persian-oa-btn-outline" id="persian-oa-internal-lh-toggle"
+                        onclick="toggleLetterheadMode('persian-oa-internal-paper','persian-oa-internal-lh-toggle')">
+                    📝 سربرگ
+                </button>
                 <button class="persian-oa-btn persian-oa-btn-outline" onclick="window.print()">🖨️ چاپ</button>
                 <a href="javascript:history.back()" class="persian-oa-btn persian-oa-btn-outline">← بازگشت</a>
             </div>
@@ -78,6 +91,7 @@ $status_label = $status_labels[$letter->getStatus()] ?? 'نامشخص';
     <div class="persian-oa-view-container">
         <!-- Letter Content (Paper Style) -->
         <div class="persian-oa-paper" id="persian-oa-internal-paper">
+            <?php require PERSIAN_OA_PLUGIN_DIR . 'includes/Presentation/Views/partials/letterhead-header.php'; ?>
             <div class="persian-oa-paper-header">
                 <div class="persian-oa-paper-meta-row">
                     <div class="persian-oa-paper-meta-item">
@@ -126,6 +140,8 @@ $status_label = $status_labels[$letter->getStatus()] ?? 'نامشخص';
                     </div>
                 </div>
             <?php endif; ?>
+
+            <!-- Letterhead Footer rendered by partials/letterhead-header.php above -->
 
             <?php
             $current_user_id = get_current_user_id();

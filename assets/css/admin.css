@@ -1391,3 +1391,63 @@ select[multiple] option:checked {
 
 /* Text Colors Utility */
 .text-danger { color: var(--persian-oa-danger); }
+
+/* ===== Letterhead (سربرگ) Shared Styles ===== */
+.persian-oa-letterhead-header {
+    display: none;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    position: relative;
+}
+.persian-oa-lh-divider {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    border-bottom: 2px solid #000;
+}
+.persian-oa-lh-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 160px;
+}
+.persian-oa-lh-logo { max-width: 70px; max-height: 70px; object-fit: contain; }
+.persian-oa-lh-org-name { font-weight: 700; font-size: 15px; text-align: center; }
+.persian-oa-lh-org-subtitle { font-size: 12px; color: #666; text-align: center; }
+.persian-oa-lh-center {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 10px;
+}
+.persian-oa-lh-basmala { font-family: "Nastaliq", "IranNastaliq", serif; font-size: 26px; }
+.persian-oa-lh-left { width: 160px; font-size: 13px; }
+.persian-oa-lh-meta-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.persian-oa-lh-selector { width: 100%; margin-top: 6px; }
+
+.persian-oa-letterhead-footer {
+    display: none;
+    border-top: 2px solid #000;
+    margin-top: 48px;
+    padding-top: 10px;
+    text-align: center;
+    font-size: 12px;
+    color: #444;
+}
+
+/* Active letterhead mode */
+.persian-oa-letterhead-mode .persian-oa-paper-meta-row:first-child { display: none !important; }
+.persian-oa-letterhead-mode .persian-oa-paper-footer { display: none !important; }
+
+/* Print letterhead */
+@media print {
+    .persian-oa-letterhead-header { display: flex !important; }
+    .persian-oa-letterhead-footer { display: block !important; }
+}

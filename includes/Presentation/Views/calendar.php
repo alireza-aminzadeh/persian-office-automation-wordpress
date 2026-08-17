@@ -141,7 +141,15 @@ $monthNames = [
                                 <div style="flex-grow: 1;">
                                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
                                         <span style="font-size: 12px; padding: 2px 6px; border-radius: 4px; background: <?php echo esc_attr( $event['color'] ); ?>20; color: <?php echo esc_attr( $event['color'] ); ?>;">
-                                            <?php echo esc_html( ( $event['type'] === 'meeting' ) ? 'جلسه' : ( ( $event['type'] === 'task' ) ? 'وظیفه' : 'نامه' ) ); ?>
+                                            <?php
+                                            $typeLabels = [
+                                                'meeting'    => 'جلسه',
+                                                'task'       => 'وظیفه',
+                                                'letter'     => 'نامه',
+                                                'daily_note' => 'یادداشت',
+                                            ];
+                                            echo esc_html( $typeLabels[ $event['type'] ] ?? 'رویداد' );
+                                            ?>
                                         </span>
                                         <span style="color: #64748b; font-size: 12px;">
                                             ساعت <?php echo esc_html( JalaliDate::convertNumbers( $event['time'] ) ); ?>
@@ -186,6 +194,9 @@ $monthNames = [
                 </a>
                 <a href="javascript:void(0);" id="btn-create-task" class="button button-secondary button-large" style="text-align: center;">
                     <span class="dashicons dashicons-list-view"></span> ثبت وظیفه جدید
+                </a>
+                <a href="javascript:void(0);" id="btn-create-daily-note" class="button button-secondary button-large" style="text-align: center;">
+                    <span class="dashicons dashicons-book-alt"></span> یادداشت روزانه
                 </a>
             </div>
         </div>
@@ -246,6 +257,14 @@ $persian_oa_calendar_task_new_base = esc_url(
 		admin_url( 'admin.php' )
 	)
 );
+$persian_oa_calendar_daily_note_base = esc_url(
+	add_query_arg(
+		[
+			'page' => 'persian-oa-daily-notes',
+		],
+		admin_url( 'admin.php' )
+	)
+);
 
 wp_add_inline_script(
 	'persian-oa-admin',
@@ -257,6 +276,12 @@ function openEventModal(date) {
     document.getElementById('btn-create-meeting').href = meetingLink;
     var taskLink = '" . esc_js( $persian_oa_calendar_task_new_base ) . "&deadline=' + encodeURIComponent(date);
     document.getElementById('btn-create-task').href = taskLink;
+    var parts = date.split('/');
+    var noteLink = '" . esc_js( $persian_oa_calendar_daily_note_base ) . "';
+    if (parts.length === 3) {
+        noteLink += '&y=' + encodeURIComponent(parts[0]) + '&m=' + encodeURIComponent(parts[1]) + '&d=' + encodeURIComponent(parts[2]);
+    }
+    document.getElementById('btn-create-daily-note').href = noteLink;
 }
 function closeEventModal() {
     document.getElementById('persian-oa-event-modal').style.display = 'none';
