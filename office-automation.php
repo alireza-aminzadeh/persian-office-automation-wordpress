@@ -3,7 +3,7 @@
  * Plugin Name: Persian Office Automation SaaS
  * Plugin URI: https://ariacoder.ir
  * Description: سیستم جامع مدیریت مکاتبات، دبیرخانه و اتوماسیون اداری - SaaS Platform
- * Version: 3.0.17
+ * Version: 3.0.18
  * Author: Alireza Aminzadeh
  * Author URI: https://aryait.net
  * Text Domain: persian-office-automation
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('PERSIAN_OA_VERSION', '3.0.17');
+define('PERSIAN_OA_VERSION', '3.0.18');
 define('PERSIAN_OA_PLUGIN_FILE', __FILE__);
 define('PERSIAN_OA_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PERSIAN_OA_PLUGIN_URL', plugin_dir_url(__FILE__));

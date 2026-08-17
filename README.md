@@ -153,6 +153,12 @@ A full-featured office automation, correspondence (Dabirkhane) and task manageme
 
 ## Changelog
 
+### 3.0.18
+
+- Reply to internal letters from the letter view (no longer a placeholder)
+- Original letter is marked as replied and appears in cartable «پاسخ داده شده»
+- Unanswered internal letters appear in cartable «در انتظار پاسخ»
+
 ### 3.0.17
 
 - Organizational letterhead templates (logo, organization name, basmala, footer) for incoming, outgoing and internal letters

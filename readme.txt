@@ -4,7 +4,7 @@ Tags: automation, office, correspondence, dabirkhane, letter-management
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 3.0.17
+Stable tag: 3.0.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 * **کارتابل و دبیرخانه:** صندوق ورودی، ارسال‌شده، در انتظار، ستاره‌دار و آرشیو؛ دریافت، ارجاع و پیگیری نامه در یک گردش کار واحد.
 * **نامه وارده و صادره:** ثبت شماره، مرجع، موضوع، فرستنده/گیرنده، اولویت، تاریخ و ضمیمه؛ جستجو و آرشیو برای مرور سریع سوابق.
-* **مکاتبات داخلی:** تبادل یادداشت و مکاتبهٔ داخلی بین کاربران و واحدها بدون درهم‌ریختگی با نامه‌های رسمی.
+* **مکاتبات داخلی:** تبادل یادداشت و مکاتبهٔ داخلی بین کاربران و واحدها، به‌همراه **پاسخ به نامه** و ثبت سابقه در کارتابل.
 * **مدیریت وظایف (Tasks):** ایجاد وظیفه، تخصیص به کاربر، وضعیت در نمای فهرست یا کانبان، چک‌لیست، ثبت زمان و نظرات برای هماهنگی تیمی.
 * **جلسات:** ثبت جلسه با تاریخ، مکان، شرکت‌کنندگان و یادداشت؛ هم‌راستا با تقویم و رویدادهای اداری.
 * **سربرگ سازمانی:** تعریف قالب سربرگ با لوگو، نام سازمان، بسمه‌تعالی و پاورقی؛ اعمال روی نامه وارده، صادره یا مکاتبه داخلی هنگام مشاهده و چاپ.
@@ -121,6 +121,11 @@ The plugin is **translation-ready** (text domain: `persian-office-automation`). 
 
 == Changelog ==
 
+= 3.0.18 =
+* Enabled reply on internal letters (مکاتبات داخلی / مشاهده نامه): compose a reply to the original sender, with quote of the source letter.
+* Marked the original letter as replied (reply number, date and content) and listed it under cartable «پاسخ داده شده».
+* Included unanswered internal letters in cartable «در انتظار پاسخ».
+
 = 3.0.17 =
 * Added organizational letterhead templates (logo, organization name, basmala, footer) for incoming, outgoing and internal letters.
 * Applied letterheads on letter view and print screens, with a per-letter toggle.
@@ -177,6 +182,9 @@ The plugin is **translation-ready** (text domain: `persian-office-automation`). 
 *   Fixed Jalali date picker issues.
 
 == Upgrade Notice ==
+
+= 3.0.18 =
+Internal letter reply is now available from the letter view and cartable pending list.
 
 = 3.0.17 =
 Adds letterheads, personal daily notes and an optional business-process module. Back up the site before updating on production.

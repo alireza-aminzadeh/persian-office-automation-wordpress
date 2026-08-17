@@ -164,9 +164,12 @@ class CartableService {
         $table = $wpdb->prefix . 'persian_oa_correspondence';
         $offset = ($page - 1) * $perPage;
         
+        $users_table = $wpdb->users;
         $sql = "
-            SELECT c.*
+            SELECT c.*,
+                   COALESCE(NULLIF(c.sender, ''), u.display_name) as sender
             FROM $table c
+            LEFT JOIN $users_table u ON u.ID = c.created_by
             WHERE c.primary_recipient = %d 
             AND c.replied_at IS NOT NULL
             ORDER BY c.replied_at DESC
@@ -185,14 +188,20 @@ class CartableService {
         $table = $wpdb->prefix . 'persian_oa_correspondence';
         $offset = ($page - 1) * $perPage;
         
+        $users_table = $wpdb->users;
         $sql = "
             SELECT c.*,
-                   DATEDIFF(c.deadline, NOW()) as days_remaining
+                   DATEDIFF(c.deadline, NOW()) as days_remaining,
+                   COALESCE(NULLIF(c.sender, ''), u.display_name) as sender
             FROM $table c
-            WHERE c.primary_recipient = %d 
-            AND c.status = 'pending'
+            LEFT JOIN $users_table u ON u.ID = c.created_by
+            WHERE c.primary_recipient = %d
             AND c.replied_at IS NULL
-            ORDER BY c.deadline ASC
+            AND (
+                (c.type = 'incoming' AND c.status = 'pending')
+                OR (c.type = 'internal' AND c.status IN ('sent', 'read'))
+            )
+            ORDER BY CASE WHEN c.deadline IS NULL THEN 1 ELSE 0 END, c.deadline ASC, c.created_at DESC
             LIMIT %d OFFSET %d
         ";
         
@@ -359,7 +368,13 @@ class CartableService {
         $table = $wpdb->prefix . 'persian_oa_correspondence';
         
         return (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $table WHERE primary_recipient = %d AND status = 'pending' AND replied_at IS NULL",
+            "SELECT COUNT(*) FROM $table
+             WHERE primary_recipient = %d
+               AND replied_at IS NULL
+               AND (
+                    (type = 'incoming' AND status = 'pending')
+                    OR (type = 'internal' AND status IN ('sent', 'read'))
+               )",
             $userId
         ));
     }

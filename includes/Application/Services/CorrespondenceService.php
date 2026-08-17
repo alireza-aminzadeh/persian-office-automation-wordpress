@@ -377,6 +377,9 @@ class CorrespondenceService {
         $correspondence->setPriority($dto->priority);
         $correspondence->setConfidentiality($dto->confidentiality);
         $correspondence->setStatus($dto->status);
+        if (!empty($dto->referenceNumber)) {
+            $correspondence->setReferenceNumber($dto->referenceNumber);
+        }
         
         // Date handling
         if (!empty($dto->letterDateGregorian)) {
@@ -404,6 +407,10 @@ class CorrespondenceService {
             
             // Log action
             $this->logAction($id, 'create_internal', null, $correspondence->toArray());
+
+            if (!empty($dto->replyToId) && $dto->status !== 'draft') {
+                $this->markInternalLetterReplied($dto->replyToId, $correspondence->getNumber(), $correspondence->getContent());
+            }
             
             return ['success' => true, 'id' => $id, 'message' => 'نامه داخلی با موفقیت ثبت شد.'];
         }
@@ -422,6 +429,64 @@ class CorrespondenceService {
         }
         
         return $letter;
+    }
+
+    /**
+     * Whether the user may reply to an internal letter (primary recipient or CC).
+     */
+    public function userCanReplyToInternal(Correspondence $letter, $userId) {
+        $userId = (int) $userId;
+        if ($userId <= 0 || $letter->getType() !== 'internal' || !$letter->getId()) {
+            return false;
+        }
+        if ((int) $letter->getPrimaryRecipient() === $userId) {
+            return true;
+        }
+
+        global $wpdb;
+        $tableCc = $wpdb->prefix . 'persian_oa_cc_recipients';
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table from prefix.
+        $isCc = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT 1 FROM $tableCc WHERE correspondence_id = %d AND user_id = %d LIMIT 1",
+            $letter->getId(),
+            $userId
+        ));
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        return $isCc > 0;
+    }
+
+    /**
+     * Mark the original internal letter as replied after a reply is sent.
+     */
+    public function markInternalLetterReplied($originalId, $replyNumber, $replyContent) {
+        $original = $this->getInternalLetter((int) $originalId);
+        if (!$original) {
+            return false;
+        }
+
+        $original->setReplyNumber(sanitize_text_field((string) $replyNumber));
+        $original->setRepliedAt(current_time('mysql'));
+        $original->setReplyContent(wp_kses_post((string) $replyContent));
+
+        $updated = $this->repository->update($original);
+        if ($updated) {
+            $this->logAction((int) $originalId, 'reply_internal', null, [
+                'reply_number' => $replyNumber,
+            ]);
+        }
+
+        return $updated;
+    }
+
+    /**
+     * Find a letter by its official number.
+     */
+    public function findLetterByNumber($number) {
+        if ($number === '' || $number === null) {
+            return null;
+        }
+        return $this->repository->findByNumber($number);
     }
 
     /**

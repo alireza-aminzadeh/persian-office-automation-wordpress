@@ -18,6 +18,10 @@ $message = isset( $message ) ? (string) $message : '';
         <div class="persian-oa-alert persian-oa-alert-success" style="margin-bottom: 20px;">
             نامه با موفقیت ارسال شد.
         </div>
+    <?php elseif ($message === 'reply_sent'): ?>
+        <div class="persian-oa-alert persian-oa-alert-success" style="margin-bottom: 20px;">
+            پاسخ نامه با موفقیت ارسال شد.
+        </div>
     <?php elseif ($message === 'draft_saved'): ?>
         <div class="persian-oa-alert persian-oa-alert-info" style="margin-bottom: 20px;">
             پیش‌نویس با موفقیت ذخیره شد. از تب «ارسال شده» می‌توانید بعداً آن را ارسال کنید.
@@ -127,6 +131,9 @@ $message = isset( $message ) ? (string) $message : '';
                                         <span class="persian-oa-badge persian-oa-badge-<?php echo esc_attr( ( $letter->getStatus() === 'read' ) ? 'success' : 'warning' ); ?>">
                                             <?php echo esc_html( ( $letter->getStatus() === 'read' ) ? 'خوانده شده' : 'خوانده نشده' ); ?>
                                         </span>
+                                    <?php endif; ?>
+                                    <?php if ( $letter->getRepliedAt() ) : ?>
+                                        <span class="persian-oa-badge persian-oa-badge-success">پاسخ داده شده</span>
                                     <?php endif; ?>
                                     <span><?php echo esc_html( JalaliDate::timeAgo( $letter->getCreatedAt() ) ); ?></span>
                                 </div>

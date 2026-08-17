@@ -54,8 +54,9 @@ use PersianOfficeAutomation\Common\UIHelper;
                                     'urgent' => '🔴'
                                 ];
                                 
-                                $daysRemaining = $item->days_remaining ?? 0;
-                                $urgencyClass = $daysRemaining < 0 ? 'danger' : ($daysRemaining <= 2 ? 'warning' : 'success');
+                                $hasDeadline = ! empty( $item->deadline ) && $item->deadline !== '0000-00-00 00:00:00';
+                                $daysRemaining = $hasDeadline ? ( $item->days_remaining ?? 0 ) : null;
+                                $urgencyClass = ( $daysRemaining === null ) ? 'success' : ( $daysRemaining < 0 ? 'danger' : ( $daysRemaining <= 2 ? 'warning' : 'success' ) );
                             ?>
                                 <tr>
                                     <td style="font-size: 24px; text-align: center;">
@@ -68,7 +69,9 @@ use PersianOfficeAutomation\Common\UIHelper;
                                     <td>
                                         <span class="persian-oa-badge persian-oa-badge-<?php echo esc_attr( $urgencyClass ); ?>">
                                             <?php
-                                            if ( $daysRemaining < 0 ) {
+                                            if ( $daysRemaining === null ) {
+                                                echo esc_html( '-' );
+                                            } elseif ( $daysRemaining < 0 ) {
                                                 echo esc_html( abs( $daysRemaining ) . ' روز تاخیر' );
                                             } elseif ( $daysRemaining == 0 ) {
                                                 echo esc_html( 'امروز' );
@@ -81,9 +84,10 @@ use PersianOfficeAutomation\Common\UIHelper;
                                     <td>
                                         <?php
                                         $viewPage = ( ! empty( $item->type ) && $item->type === 'outgoing' ) ? 'persian-oa-outgoing' : ( ( ! empty( $item->type ) && $item->type === 'internal' ) ? 'persian-oa-internal' : 'persian-oa-incoming-letters' );
-                                        $viewUrl = admin_url( 'admin.php?page=' . $viewPage . '&action=view&id=' . absint( $item->id ) );
                                         if ( 'persian-oa-internal' === $viewPage ) {
-                                            $viewUrl = wp_nonce_url( $viewUrl, 'persian_oa_internal_view' );
+                                            $viewUrl = wp_nonce_url( admin_url( 'admin.php?page=persian-oa-internal&action=reply&id=' . absint( $item->id ) ), 'persian_oa_internal_reply' );
+                                        } else {
+                                            $viewUrl = admin_url( 'admin.php?page=' . $viewPage . '&action=view&id=' . absint( $item->id ) );
                                         }
                                         ?>
                                         <a href="<?php echo esc_url( $viewUrl ); ?>" class="persian-oa-btn persian-oa-btn-primary" style="padding: 6px 16px; font-size: 13px;">پاسخ</a>

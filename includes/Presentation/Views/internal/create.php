@@ -4,10 +4,22 @@
  * phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+use PersianOfficeAutomation\Common\JalaliDate;
 use PersianOfficeAutomation\Common\UIHelper;
 
 $users = get_users(['fields' => ['ID', 'display_name'], 'orderby' => 'display_name']);
 $list_url = esc_url(admin_url('admin.php?page=persian-oa-internal'));
+$is_reply = ! empty( $is_reply );
+$reply_to_id = isset( $reply_to_id ) ? (int) $reply_to_id : 0;
+$reply_original = $reply_original ?? null;
+$prefill_recipient_id = isset( $prefill_recipient_id ) ? (int) $prefill_recipient_id : 0;
+$prefill_subject = isset( $prefill_subject ) ? (string) $prefill_subject : '';
+$prefill_priority = isset( $prefill_priority ) ? (string) $prefill_priority : 'normal';
+$prefill_confidentiality = isset( $prefill_confidentiality ) ? (string) $prefill_confidentiality : 'normal';
+$back_url = $list_url;
+if ( $is_reply && $reply_to_id ) {
+    $back_url = esc_url( wp_nonce_url( admin_url( 'admin.php?page=persian-oa-internal&action=view&id=' . $reply_to_id ), 'persian_oa_internal_view' ) );
+}
 ?>
 
 <div class="persian-oa-wrap persian-oa-internal-create">
@@ -16,17 +28,17 @@ $list_url = esc_url(admin_url('admin.php?page=persian-oa-internal'));
         <div class="persian-oa-header-content">
             <div>
                 <h1 class="persian-oa-title">
-                    <span class="persian-oa-title-icon"><?php echo wp_kses_post(UIHelper::getTitleIcon('✉️')); ?></span>
-                    نامه جدید
+                    <span class="persian-oa-title-icon"><?php echo wp_kses_post(UIHelper::getTitleIcon($is_reply ? '↩️' : '✉️')); ?></span>
+                    <?php echo $is_reply ? esc_html( 'پاسخ به نامه' ) : esc_html( 'نامه جدید' ); ?>
                 </h1>
                 <p class="persian-oa-subtitle">
                     <a href="<?php echo esc_url( $list_url ); ?>" class="persian-oa-breadcrumb-link">مکاتبات داخلی</a>
                     <span class="persian-oa-breadcrumb-sep">/</span>
-                    ارسال نامه به همکار
+                    <?php echo $is_reply ? esc_html( 'ارسال پاسخ به فرستنده' ) : esc_html( 'ارسال نامه به همکار' ); ?>
                 </p>
             </div>
-            <a href="<?php echo esc_url( $list_url ); ?>" class="persian-oa-btn persian-oa-btn-outline">
-                ← بازگشت به لیست
+            <a href="<?php echo esc_url( $back_url ); ?>" class="persian-oa-btn persian-oa-btn-outline">
+                ← <?php echo $is_reply ? esc_html( 'بازگشت به نامه' ) : esc_html( 'بازگشت به لیست' ); ?>
             </a>
         </div>
     </div>
@@ -36,6 +48,28 @@ $list_url = esc_url(admin_url('admin.php?page=persian-oa-internal'));
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="persian-oa-form persian-oa-letter-form" enctype="multipart/form-data">
                 <input type="hidden" name="action" value="persian_oa_create_internal_letter">
                 <?php wp_nonce_field('persian_oa_create_internal_letter_nonce', '_wpnonce'); ?>
+                <?php if ( $is_reply && $reply_to_id ) : ?>
+                    <input type="hidden" name="reply_to_id" value="<?php echo esc_attr( (string) $reply_to_id ); ?>">
+                <?php endif; ?>
+
+                <?php if ( $is_reply && $reply_original ) : ?>
+                <div class="persian-oa-form-section persian-oa-reply-original">
+                    <h3 class="persian-oa-form-section-title">
+                        <span class="dashicons dashicons-email-alt"></span>
+                        نامه اصلی
+                    </h3>
+                    <div class="persian-oa-reply-original-card">
+                        <div class="persian-oa-reply-original-meta">
+                            <span><strong>شماره:</strong> <?php echo esc_html( JalaliDate::convertNumbers( $reply_original->getNumber() ) ); ?></span>
+                            <span><strong>موضوع:</strong> <?php echo esc_html( $reply_original->getSubject() ); ?></span>
+                            <span><strong>تاریخ:</strong> <?php echo esc_html( JalaliDate::format( $reply_original->getCreatedAt() ) ); ?></span>
+                        </div>
+                        <div class="persian-oa-reply-original-body">
+                            <?php echo wp_kses_post( $reply_original->getContent() ); ?>
+                        </div>
+                    </div>
+                </div>
+                <?php endif; ?>
 
                 <!-- Section: گیرنده و تنظیمات -->
                 <div class="persian-oa-form-section">
@@ -50,7 +84,7 @@ $list_url = esc_url(admin_url('admin.php?page=persian-oa-internal'));
                                 <option value="">— انتخاب گیرنده —</option>
                                 <?php foreach ($users as $user) : ?>
                                     <?php if ((int) $user->ID !== get_current_user_id()) : ?>
-                                        <option value="<?php echo esc_attr((string) $user->ID); ?>">
+                                        <option value="<?php echo esc_attr((string) $user->ID); ?>" <?php selected( $prefill_recipient_id, (int) $user->ID ); ?>>
                                             <?php echo esc_html($user->display_name); ?>
                                         </option>
                                     <?php endif; ?>
@@ -60,17 +94,17 @@ $list_url = esc_url(admin_url('admin.php?page=persian-oa-internal'));
                         <div class="persian-oa-form-group">
                             <label class="persian-oa-label" for="priority">اولویت</label>
                             <select name="priority" id="priority" class="persian-oa-input persian-oa-select">
-                                <option value="normal">عادی</option>
-                                <option value="high">فوری</option>
-                                <option value="urgent">آنی</option>
+                                <option value="normal" <?php selected( $prefill_priority, 'normal' ); ?>>عادی</option>
+                                <option value="high" <?php selected( $prefill_priority, 'high' ); ?>>فوری</option>
+                                <option value="urgent" <?php selected( $prefill_priority, 'urgent' ); ?>>آنی</option>
                             </select>
                         </div>
                         <div class="persian-oa-form-group">
                             <label class="persian-oa-label" for="confidentiality">سطح محرمانگی</label>
                             <select name="confidentiality" id="confidentiality" class="persian-oa-input persian-oa-select">
-                                <option value="normal">عادی</option>
-                                <option value="confidential">محرمانه</option>
-                                <option value="highly_confidential">خیلی محرمانه</option>
+                                <option value="normal" <?php selected( $prefill_confidentiality, 'normal' ); ?>>عادی</option>
+                                <option value="confidential" <?php selected( $prefill_confidentiality, 'confidential' ); ?>>محرمانه</option>
+                                <option value="highly_confidential" <?php selected( $prefill_confidentiality, 'highly_confidential' ); ?>>خیلی محرمانه</option>
                             </select>
                         </div>
                     </div>
@@ -99,6 +133,7 @@ $list_url = esc_url(admin_url('admin.php?page=persian-oa-internal'));
                         <label class="persian-oa-label required" for="subject">موضوع</label>
                         <input type="text" name="subject" id="subject" class="persian-oa-input" required
                                placeholder="موضوع نامه را به صورت خلاصه وارد کنید..."
+                               value="<?php echo esc_attr( $prefill_subject ); ?>"
                                autofocus>
                     </div>
                 </div>
@@ -140,13 +175,13 @@ $list_url = esc_url(admin_url('admin.php?page=persian-oa-internal'));
                 <div class="persian-oa-form-actions persian-oa-form-actions-footer">
                     <button type="submit" name="submit_action" value="send" class="persian-oa-btn persian-oa-btn-primary persian-oa-btn-lg">
                         <span class="dashicons dashicons-email-alt"></span>
-                        ارسال نامه
+                        <?php echo $is_reply ? esc_html( 'ارسال پاسخ' ) : esc_html( 'ارسال نامه' ); ?>
                     </button>
                     <button type="submit" name="submit_action" value="draft" class="persian-oa-btn persian-oa-btn-outline persian-oa-btn-lg">
                         <span class="dashicons dashicons-saved"></span>
                         ذخیره پیش‌نویس
                     </button>
-                    <a href="<?php echo esc_url( $list_url ); ?>" class="persian-oa-btn persian-oa-btn-outline">
+                    <a href="<?php echo esc_url( $back_url ); ?>" class="persian-oa-btn persian-oa-btn-outline">
                         انصراف
                     </a>
                 </div>
@@ -222,6 +257,29 @@ wp_add_inline_style('persian-oa-admin', "
 }
 .persian-oa-form-section:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
 .persian-oa-form-section-editor { margin-bottom: 24px; }
+.persian-oa-reply-original-card {
+    padding: 16px 18px;
+    background: var(--persian-oa-gray-50);
+    border: 1px solid var(--persian-oa-gray-200);
+    border-radius: var(--persian-oa-radius-md);
+}
+.persian-oa-reply-original-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--persian-oa-gray-700);
+    margin-bottom: 12px;
+}
+.persian-oa-reply-original-body {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--persian-oa-gray-800);
+    max-height: 220px;
+    overflow: auto;
+    padding-top: 8px;
+    border-top: 1px dashed var(--persian-oa-gray-300);
+}
 .persian-oa-form-section-title {
     display: flex;
     align-items: center;

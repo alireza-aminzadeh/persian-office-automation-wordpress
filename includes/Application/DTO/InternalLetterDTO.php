@@ -25,6 +25,8 @@ class InternalLetterDTO {
     public $status = 'draft';
     public $attachments = [];
     public $ccRecipients = []; // Array of user IDs
+    public $replyToId = 0;
+    public $referenceNumber = '';
     
     /**
      * Create DTO from request data
@@ -59,6 +61,10 @@ class InternalLetterDTO {
         if (isset($data['cc_recipients']) && is_array($data['cc_recipients'])) {
             $dto->ccRecipients = array_map('intval', $data['cc_recipients']);
         }
+
+        $dto->replyToId = isset($data['reply_to_id']) ? intval($data['reply_to_id']) : 0;
+        $referenceNumber = isset($data['reference_number']) ? JalaliDate::toEnglishNumbers($data['reference_number']) : '';
+        $dto->referenceNumber = sanitize_text_field($referenceNumber);
         
         return $dto;
     }
