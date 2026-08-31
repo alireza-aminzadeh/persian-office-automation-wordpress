@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="persian-office-automation.png" alt="Persian Office Automation — پرشین اتوماسیون اداری" width="480">
+</p>
+
 # Persian Office Automation SaaS
 
 <p align="center">
