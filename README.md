@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="persian-office-automation.png" alt="Persian Office Automation — پرشین اتوماسیون اداری" width="480">
+  <img src="persian-office-automation-wordpress.png" alt="Persian Office Automation WordPress Plugin">
 </p>
 
 # Persian Office Automation SaaS
